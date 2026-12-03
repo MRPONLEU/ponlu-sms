@@ -1,0 +1,268 @@
+import React, { useState } from 'react';
+import { useSchool } from '../context/SchoolContext';
+import {
+  LayoutDashboard,
+  Users,
+  GraduationCap,
+  BookOpen,
+  CalendarCheck,
+  Award,
+  FileSpreadsheet,
+  Calendar,
+  Bell,
+  Settings,
+  X,
+  ChevronUp,
+  ChevronDown,
+  BarChart3,
+  ClipboardList,
+  Wallet
+} from 'lucide-react';
+
+const REPORT_SUBMENU_GROUPS = [
+  {
+    id: 'monthly',
+    label: 'របាយការណ៍ប្រចាំខែ',
+    icon: Calendar,
+    defaultReport: 'honors',
+    reportTypes: ['honors', 'grades', 'grades_2col', 'attendance', 'monthly_attendance_matrix', 'tracking_book', 'grade_mention_report']
+  },
+  {
+    id: 'annual',
+    label: 'របាយការណ៍ប្រចាំឆ្នាំ',
+    icon: BarChart3,
+    defaultReport: 'certificate',
+    reportTypes: ['certificate', 'stats', 'age_report']
+  },
+  {
+    id: 'class_admin',
+    label: 'រដ្ឋបាលថ្នាក់',
+    icon: ClipboardList,
+    defaultReport: 'idcard',
+    reportTypes: ['idcard', 'biodata', 'book_borrowing', 'inventory', 'committee', 'class_mgmt_committee']
+  }
+];
+
+export const Sidebar = () => {
+  const {
+    activeTab,
+    setActiveTab,
+    activeReportType,
+    setActiveReportType,
+    staffList,
+    studentList,
+    classList,
+    schoolInfo,
+    mobileMenuOpen,
+    closeMobileMenu,
+    currentUser,
+    canUserAccessTab,
+    unreadAnnouncementsCount
+  } = useSchool();
+
+  const [reportsMenuOpen, setReportsMenuOpen] = useState(true);
+
+  const menuItems = [
+    {
+      id: 'dashboard',
+      label: 'ផ្ទាំងទំព័រដើម',
+      icon: LayoutDashboard,
+      badge: null
+    },
+    {
+      id: 'staff',
+      label: 'បុគ្គលិក',
+      icon: Users,
+      badge: staffList.length
+    },
+    {
+      id: 'classes',
+      label: 'ថ្នាក់រៀន',
+      icon: BookOpen,
+      badge: classList.length
+    },
+    {
+      id: 'students',
+      label: 'សិស្ស',
+      icon: GraduationCap,
+      badge: studentList.length
+    },
+    {
+      id: 'attendance',
+      label: 'វត្តមាន',
+      icon: CalendarCheck,
+      badge: null
+    },
+    {
+      id: 'grades',
+      label: 'ពិន្ទុ & ចំណាត់ថ្នាក់',
+      icon: Award,
+      badge: null
+    },
+    {
+      id: 'reports',
+      label: 'របាយការណ៍ & PDF',
+      icon: FileSpreadsheet,
+      badge: 'PDF'
+    },
+    {
+      id: 'meetings',
+      label: 'គ្រប់គ្រងការប្រជុំ',
+      icon: CalendarCheck,
+      badge: 'ថ្មី'
+    },
+    {
+      id: 'fundraising',
+      label: 'ប្រមូលថវិកា',
+      icon: Wallet,
+      badge: 'ថ្មី'
+    },
+    {
+      id: 'timetable',
+      label: 'កាលវិភាគ',
+      icon: Calendar,
+      badge: null
+    },
+    {
+      id: 'announcements',
+      label: 'សេចក្តីជូនដំណឹង',
+      icon: Bell,
+      badge: unreadAnnouncementsCount > 0 ? unreadAnnouncementsCount : null
+    },
+    {
+      id: 'settings',
+      label: 'ការកំណត់ & បម្រុងទុក',
+      icon: Settings,
+      badge: null
+    }
+  ];
+
+  return (
+    <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
+      {/* Brand Header */}
+      <div className="sidebar-header">
+        {/* Mobile Close Button */}
+        <button
+          className="mobile-sidebar-close-btn no-print"
+          onClick={closeMobileMenu}
+          aria-label="បិទម៉ឺនុយ"
+          title="បិទម៉ឺនុយ"
+        >
+          <X size={20} />
+        </button>
+
+        <div className="school-logo-badge" title={schoolInfo?.nameKh || 'សាលាបឋមសិក្សាបុស្សធំ'}>
+          <img
+            src="/logo.png"
+            alt="SMS Logo"
+            className="school-logo-img"
+            onError={(e) => {
+              e.currentTarget.src = '/logo.svg';
+            }}
+          />
+        </div>
+        <h1 className="school-name-khmer">កម្មវិធីគ្រប់គ្រងសាលារៀនទំនើប</h1>
+        <div className="school-sub-khmer">{schoolInfo?.nameKh || 'សាលាបឋមសិក្សាបុស្សធំ'}</div>
+      </div>
+
+      {/* Navigation Menu */}
+      <nav className="sidebar-nav">
+        {menuItems
+          .filter((item) => canUserAccessTab(currentUser, item.id))
+          .map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+
+          if (item.id === 'reports') {
+            return (
+              <div key={item.id} style={{ display: 'flex', flexDirection: 'column' }}>
+                <button
+                  className={`nav-item ${isActive ? 'active' : ''}`}
+                  onClick={() => {
+                    if (activeTab !== 'reports') {
+                      setActiveTab('reports');
+                      setReportsMenuOpen(true);
+                    } else {
+                      setReportsMenuOpen((prev) => !prev);
+                    }
+                  }}
+                >
+                  <div className="nav-icon">
+                    <Icon size={18} />
+                  </div>
+                  <span style={{ flex: 1 }}>{item.label}</span>
+                  {reportsMenuOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </button>
+
+                {reportsMenuOpen && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px',
+                      paddingLeft: '24px',
+                      marginTop: '2px',
+                      marginBottom: '4px'
+                    }}
+                  >
+                    {REPORT_SUBMENU_GROUPS.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const isSubActive =
+                        activeTab === 'reports' && sub.reportTypes.includes(activeReportType);
+                      return (
+                        <button
+                          key={sub.id}
+                          className={`nav-item ${isSubActive ? 'active' : ''}`}
+                          style={{
+                            padding: '8px 12px',
+                            fontSize: '13px',
+                            opacity: isSubActive ? 1 : 0.88
+                          }}
+                          onClick={() => {
+                            setActiveTab('reports');
+                            if (!sub.reportTypes.includes(activeReportType)) {
+                              setActiveReportType(sub.defaultReport);
+                            }
+                            closeMobileMenu();
+                          }}
+                        >
+                          <div className="nav-icon" style={{ width: '20px' }}>
+                            <SubIcon size={15} />
+                          </div>
+                          <span style={{ flex: 1, textAlign: 'left' }}>{sub.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={item.id}
+              className={`nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab(item.id);
+                closeMobileMenu();
+              }}
+            >
+              <div className="nav-icon">
+                <Icon size={18} />
+              </div>
+              <span style={{ flex: 1 }}>{item.label}</span>
+              {item.badge && <span className="nav-badge">{item.badge}</span>}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Sidebar Footer */}
+      <div className="sidebar-footer">
+        <span className="version-tag">BOS THOM V1.0 PRO</span>
+        <span>ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សា</span>
+      </div>
+    </aside>
+  );
+};
