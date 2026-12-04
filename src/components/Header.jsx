@@ -1,6 +1,23 @@
 import React from 'react';
 import { useSchool } from '../context/SchoolContext';
-import { Bell, Menu, LogOut } from 'lucide-react';
+import {
+  Bell,
+  Menu,
+  LogOut,
+  Filter,
+  Settings,
+  Printer,
+  LayoutDashboard,
+  Users,
+  BookOpen,
+  GraduationCap,
+  CalendarCheck,
+  Award,
+  FileSpreadsheet,
+  ClipboardList,
+  Wallet,
+  Calendar
+} from 'lucide-react';
 
 export const Header = () => {
   const { activeTab, schoolInfo, showToast, toggleMobileMenu, setActiveTab, currentUser, logout, unreadAnnouncementsCount } = useSchool();
@@ -8,36 +25,45 @@ export const Header = () => {
   const getPageInfo = () => {
     switch (activeTab) {
       case 'dashboard':
-        return { title: 'ផ្ទាំងទំព័រដើម', subtitle: 'ទិដ្ឋភាពទូទៅនៃដំណើរការសាលាបឋមសិក្សាបុស្សធំ' };
+        return { title: 'ផ្ទាំងទំព័រដើម', subtitle: 'ទិដ្ឋភាពទូទៅនៃដំណើរការសាលាបឋមសិក្សាបុស្សធំ', icon: LayoutDashboard };
       case 'staff':
-        return { title: 'បុគ្គលិក', subtitle: 'បញ្ជីឈ្មោះបុគ្គលិក និងលោកគ្រូ-អ្នកគ្រូបង្រៀនទាំងអស់' };
+        return { title: 'បុគ្គលិក', subtitle: 'បញ្ជីឈ្មោះបុគ្គលិក និងលោកគ្រូ-អ្នកគ្រូបង្រៀនទាំងអស់', icon: Users };
       case 'classes':
-        return { title: 'ថ្នាក់រៀន', subtitle: 'គ្រប់គ្រងកម្រិតថ្នាក់ពីទី១ ដល់ ទី៦ និងបន្ទប់រៀន' };
+        return { title: 'ថ្នាក់រៀន', subtitle: 'គ្រប់គ្រងកម្រិតថ្នាក់ពីទី១ ដល់ ទី៦ និងបន្ទប់រៀន', icon: BookOpen };
       case 'students':
-        return { title: 'សិស្សានុសិស្ស', subtitle: 'បញ្ជីឈ្មោះ និងព័ត៌មានលម្អិតរបស់សិស្សគ្រប់កម្រិតថ្នាក់' };
+        return { title: 'សិស្សានុសិស្ស', subtitle: 'បញ្ជីឈ្មោះ និងព័ត៌មានលម្អិតរបស់សិស្សគ្រប់កម្រិតថ្នាក់', icon: GraduationCap };
       case 'attendance':
-        return { title: 'វត្តមានប្រចាំថ្ងៃ', subtitle: 'ស្រង់វត្តមានសិស្សតាមថ្នាក់រៀន និងកាលបរិច្ឆេទ' };
+        return { title: 'វត្តមានប្រចាំថ្ងៃ', subtitle: 'ស្រង់វត្តមានសិស្សតាមថ្នាក់រៀន និងកាលបរិច្ឆេទ', icon: CalendarCheck };
       case 'grades':
-        return { title: 'ពិន្ទុ & ចំណាត់ថ្នាក់', subtitle: 'តារាងស្រង់ពិន្ទុប្រចាំខែ និងចេញតារាងកិត្តិយស' };
+        return { title: 'ពិន្ទុ & ចំណាត់ថ្នាក់', subtitle: 'តារាងស្រង់ពិន្ទុប្រចាំខែ និងចេញតារាងកិត្តិយស', icon: Award };
       case 'reports':
-        return { title: 'របាយការណ៍ & ទាញយក PDF', subtitle: 'ទាញយកតារាងកិត្តិយសសិស្សឆ្នើម បញ្ជីពិន្ទុ និងស្ថិតិសាលារៀនជាទម្រង់ PDF' };
+        return { title: 'របាយការណ៍', subtitle: 'ទាញយកតារាងកិត្តិយសសិស្សឆ្នើម បញ្ជីពិន្ទុ និងស្ថិតិសាលារៀនជាទម្រង់ PDF', icon: FileSpreadsheet };
       case 'meetings':
-        return { title: 'គ្រប់គ្រងការប្រជុំ & លិខិតអញ្ជើញ', subtitle: 'បង្កើតកាលវិភាគប្រជុំ លិខិតអញ្ជើញផ្លូវការ និងស្រង់បញ្ជីវត្តមាន-អវត្តមាន' };
+        return { title: 'គ្រប់គ្រងការប្រជុំ & លិខិតអញ្ជើញ', subtitle: 'បង្កើតកាលវិភាគប្រជុំ លិខិតអញ្ជើញផ្លូវការ និងស្រង់បញ្ជីវត្តមាន-អវត្តមាន', icon: ClipboardList };
+      case 'fundraising':
+        return { title: 'ប្រមូលថវិកា', subtitle: 'គ្រប់គ្រងការប្រមូលថវិកា និងបញ្ជីចំណូល-ចំណាយ', icon: Wallet };
       case 'timetable':
-        return { title: 'កាលវិភាគបង្រៀន', subtitle: 'កាលវិភាគប្រចាំសប្តាហ៍តាមមុខវិជ្ជា និងវេនសិក្សា' };
+        return { title: 'កាលវិភាគបង្រៀន', subtitle: 'កាលវិភាគប្រចាំសប្តាហ៍តាមមុខវិជ្ជា និងវេនសិក្សា', icon: Calendar };
       case 'announcements':
-        return { title: 'សេចក្តីជូនដំណឹង', subtitle: 'សេចក្តីជូនដំណឹង និងសេចក្តីណែនាំផ្ទៃក្នុងរបស់សាលា' };
+        return { title: 'សេចក្តីជូនដំណឹង', subtitle: 'សេចក្តីជូនដំណឹង និងសេចក្តីណែនាំផ្ទៃក្នុងរបស់សាលា', icon: Bell };
       case 'settings':
-        return { title: 'ការកំណត់ & បម្រុងទុក', subtitle: 'កំណត់ព័ត៌មានសាលា និងការបម្រុងទុកទិន្នន័យ (Backup)' };
+        return { title: 'ការកំណត់ & បម្រុងទុក', subtitle: 'កំណត់ព័ត៌មានសាលា និងការបម្រុងទុកទិន្នន័យ (Backup)', icon: Settings };
       default:
-        return { title: 'ប្រព័ន្ធគ្រប់គ្រងសាលា', subtitle: schoolInfo.nameKh };
+        return { title: 'ប្រព័ន្ធគ្រប់គ្រងសាលា', subtitle: schoolInfo.nameKh, icon: LayoutDashboard };
     }
   };
 
-  const { title, subtitle } = getPageInfo();
+  const { title, subtitle, icon: PageIcon } = getPageInfo();
 
   return (
-    <header className="top-header">
+    <header className={`top-header ${activeTab === 'dashboard' ? 'is-dashboard' : 'is-subpage'}`}>
+      {/* Mobile Subpage Title (Shown on Mobile when not on Dashboard) */}
+      {activeTab !== 'dashboard' && (
+        <span className="mobile-subpage-title">
+          <PageIcon size={19} style={{ flexShrink: 0 }} />
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+        </span>
+      )}
       {/* Left: Desktop Title & Subtitle */}
       <div className="header-left desktop-only-flex">
         <button
@@ -75,8 +101,39 @@ export const Header = () => {
         </div>
       </div>
 
-      {/* Right: User Badge, Notification Bell & Logout */}
-      <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      {/* Right: Mobile Report Actions, User Badge, Notification Bell & Logout */}
+      <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        {activeTab === 'reports' && (
+          <div className="mobile-header-report-actions">
+            <button
+              type="button"
+              className="mobile-header-icon-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('reports-toolbar-action', { detail: 'filter' }))}
+              title="តម្រង (Filter)"
+              aria-label="Filter"
+            >
+              <Filter size={17} />
+            </button>
+            <button
+              type="button"
+              className="mobile-header-icon-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('reports-toolbar-action', { detail: 'setting' }))}
+              title="កំណត់ទម្រង់របាយការណ៍"
+              aria-label="Setting"
+            >
+              <Settings size={17} />
+            </button>
+            <button
+              type="button"
+              className="mobile-header-icon-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('reports-toolbar-action', { detail: 'print' }))}
+              title="បោះពុម្ពរបាយការណ៍"
+              aria-label="បោះពុម្ព"
+            >
+              <Printer size={17} />
+            </button>
+          </div>
+        )}
         {currentUser && (
           <div
             className="desktop-only-flex"
@@ -112,6 +169,7 @@ export const Header = () => {
         {currentUser && (
           <button
             type="button"
+            className="mobile-hide-btn"
             onClick={logout}
             title="ចាកចេញពីប្រព័ន្ធ"
             style={{

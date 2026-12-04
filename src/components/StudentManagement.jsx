@@ -74,7 +74,6 @@ export const StudentManagement = () => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [viewingStudent, setViewingStudent] = useState(null);
-  const [activeMobileStudent, setActiveMobileStudent] = useState(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -533,7 +532,7 @@ export const StudentManagement = () => {
             <div
               key={st.id}
               className="mobile-roster-card"
-              onClick={() => setActiveMobileStudent(st)}
+              onClick={() => setViewingStudent(st)}
             >
               {/* Circle Avatar (អក្សរតំណាង ឬ រូបថតនៅក្នុងរង្វង់) */}
               <div
@@ -560,7 +559,7 @@ export const StudentManagement = () => {
                 className="mobile-roster-dots-btn"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setActiveMobileStudent(st);
+                  setViewingStudent(st);
                 }}
                 aria-label="បង្ហាញព័ត៌មានផ្សេងៗ"
                 title="បង្ហាញព័ត៌មានផ្សេងៗ"
@@ -588,92 +587,140 @@ export const StudentManagement = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
-                {/* Student Photo Upload */}
+                {/* Student Photo Upload (3:3 Portrait Card with Curved Bottom-Left Cutout) */}
                 <div
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '14px',
-                    padding: '12px 14px',
-                    borderRadius: '10px',
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
-                    marginBottom: '14px',
-                    flexWrap: 'wrap'
+                    width: '100%',
+                    maxWidth: '380px',
+                    aspectRatio: '1 / 1',
+                    margin: '0 auto 6px',
+                    borderRadius: '20px',
+                    overflow: 'hidden',
+                    position: 'relative',
+                    background: formData.photo
+                      ? '#475569'
+                      : (formData.gender === 'ស្រី'
+                        ? 'linear-gradient(135deg, #f472b6 0%, #db2777 100%)'
+                        : 'linear-gradient(135deg, #64748b 0%, #334155 100%)'),
+                    flexShrink: 0
                   }}
                 >
-                  <div
+                  <label
                     style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '12px',
-                      backgroundColor: formData.gender === 'ស្រី' ? '#f06292' : '#64b5f6',
-                      color: '#ffffff',
                       display: 'flex',
+                      flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '24px',
-                      fontWeight: 800,
-                      overflow: 'hidden',
-                      flexShrink: 0,
-                      border: '2px solid #ffffff',
-                      boxShadow: '0 2px 6px rgba(0,0,0,0.1)'
+                      width: '100%',
+                      height: '100%',
+                      cursor: 'pointer',
+                      color: '#ffffff'
                     }}
+                    title="ចុចដើម្បីបញ្ចូល ឬប្តូររូបថតសិស្ស"
                   >
                     {formData.photo ? (
-                      <img src={formData.photo} alt="រូបថតសិស្ស" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img
+                        src={formData.photo}
+                        alt="រូបថតសិស្ស"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }}
+                      />
                     ) : (
-                      (formData.nameKh || 'ស').charAt(0)
-                    )}
-                  </div>
-                  <div style={{ flex: 1, minWidth: '180px' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>
-                      រូបថតសិស្ស
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <label
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          backgroundColor: '#1d4ed8',
-                          color: '#ffffff',
-                          padding: '6px 12px',
-                          borderRadius: '7px',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <Camera size={14} />
-                        <span>{formData.photo ? 'ប្តូររូបថត' : 'បញ្ចូលរូបថតសិស្ស'}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          style={{ display: 'none' }}
-                          onChange={handleStudentPhotoUpload}
-                        />
-                      </label>
-                      {formData.photo && (
-                        <button
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, photo: '' }))}
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', textAlign: 'center', padding: '12px' }}>
+                        <div
                           style={{
-                            padding: '6px 10px',
-                            borderRadius: '7px',
-                            border: '1px solid #fecaca',
-                            backgroundColor: '#fef2f2',
-                            color: '#dc2626',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            cursor: 'pointer'
+                            width: '64px',
+                            height: '64px',
+                            borderRadius: '50%',
+                            backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '28px',
+                            fontWeight: 800
                           }}
                         >
-                          លុបរូប
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                          {(formData.nameKh || 'ស').charAt(0)}
+                        </div>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, backgroundColor: 'rgba(15, 23, 42, 0.45)', padding: '5px 12px', borderRadius: '999px' }}>
+                          <Camera size={14} />
+                          <span>បញ្ចូលរូបថតសិស្ស</span>
+                        </div>
+                      </div>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={handleStudentPhotoUpload}
+                    />
+                    {/* Curved white bottom-left cutout matching mockup */}
+                    <svg
+                      viewBox="0 0 300 72"
+                      preserveAspectRatio="none"
+                      style={{
+                        position: 'absolute',
+                        bottom: '-1px',
+                        left: '-1px',
+                        width: 'calc(100% + 2px)',
+                        height: '58px',
+                        pointerEvents: 'none',
+                        zIndex: 1
+                      }}
+                    >
+                      <path
+                        d="M 0 22 L 58 22 C 95 22, 112 72, 165 72 L 0 72 Z"
+                        fill="#ffffff"
+                      />
+                    </svg>
+                    {formData.photo && (
+                      <span
+                        title="ប្តូររូបថត"
+                        style={{
+                          position: 'absolute',
+                          top: '10px',
+                          left: '12px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: 'transparent',
+                          color: '#ffffff',
+                          padding: '4px',
+                          filter: 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7))',
+                          zIndex: 2
+                        }}
+                      >
+                        <Camera size={20} />
+                      </span>
+                    )}
+                  </label>
+                  {formData.photo && (
+                    <button
+                      type="button"
+                      title="លុបរូប"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setFormData((prev) => ({ ...prev, photo: '' }));
+                      }}
+                      style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '12px',
+                        padding: '4px',
+                        border: 'none',
+                        backgroundColor: 'transparent',
+                        color: '#ffffff',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        filter: 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7))',
+                        cursor: 'pointer',
+                        zIndex: 2
+                      }}
+                    >
+                      <Trash2 size={19} />
+                    </button>
+                  )}
                 </div>
                 <div className="form-grid-2">
                   <div className="form-group">
@@ -970,38 +1017,116 @@ export const StudentManagement = () => {
             <div className="modal-header">
               <div className="modal-title">
                 <GraduationCap size={20} color="var(--primary-red, #82101e)" />
-                <span>ជីវប្រវត្តិសង្ខេបសិស្ស (សាលាបឋមសិក្សាបុស្សធំ)</span>
+                <span>ជីវប្រវត្តិសង្ខេប</span>
               </div>
-              <button className="btn-close-modal" onClick={() => setViewingStudent(null)}>
+              <button type="button" className="btn-close-modal" onClick={() => setViewingStudent(null)}>
                 <X size={18} />
               </button>
             </div>
 
             <div className="modal-body">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', paddingBottom: '16px', borderBottom: '1px solid #eee' }}>
-                <div
-                  className="avatar-person"
+              {/* 3:3 Student Photo Card with Curved Bottom-Left Cutout */}
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '380px',
+                  aspectRatio: '1 / 1',
+                  margin: '0 auto 2px',
+                  borderRadius: '20px',
+                  overflow: 'hidden',
+                  position: 'relative',
+                  background: viewingStudent.photo
+                    ? '#475569'
+                    : (viewingStudent.gender === 'ស្រី'
+                      ? 'linear-gradient(135deg, #f472b6 0%, #db2777 100%)'
+                      : 'linear-gradient(135deg, #64748b 0%, #334155 100%)'),
+                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff'
+                }}
+              >
+                {viewingStudent.photo ? (
+                  <img
+                    src={viewingStudent.photo}
+                    alt={viewingStudent.nameKh}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: '72px',
+                      height: '72px',
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '32px',
+                      fontWeight: 800
+                    }}
+                  >
+                    {viewingStudent.nameKh.charAt(0)}
+                  </div>
+                )}
+                <svg
+                  viewBox="0 0 300 72"
+                  preserveAspectRatio="none"
                   style={{
-                    width: '64px',
-                    height: '64px',
-                    fontSize: '24px',
-                    backgroundColor: viewingStudent.gender === 'ស្រី' ? '#f06292' : '#64b5f6',
-                    color: '#fff',
-                    overflow: 'hidden'
+                    position: 'absolute',
+                    bottom: '-1px',
+                    left: '-1px',
+                    width: 'calc(100% + 2px)',
+                    height: '58px',
+                    pointerEvents: 'none',
+                    zIndex: 1
                   }}
                 >
-                  {viewingStudent.photo ? (
-                    <img src={viewingStudent.photo} alt={viewingStudent.nameKh} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    viewingStudent.nameKh.charAt(0)
-                  )}
-                </div>
+                  <path
+                    d="M 0 22 L 58 22 C 95 22, 112 72, 165 72 L 0 72 Z"
+                    fill="#ffffff"
+                  />
+                </svg>
+              </div>
+
+              <div style={{ paddingBottom: '12px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
                 <div>
                   <h3 style={{ fontSize: '19px', fontWeight: 800 }}>{viewingStudent.nameKh}</h3>
                   <div style={{ fontSize: '13px', color: '#666' }}>{viewingStudent.nameEn} • ភេទ៖ {viewingStudent.gender}</div>
                   <div style={{ fontSize: '13px', color: 'var(--primary-red, #82101e)', fontWeight: 700, marginTop: '2px' }}>
                     {viewingStudent.className}
                   </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className="btn-close-modal"
+                    title="កែប្រែព័ត៌មាន"
+                    style={{ color: '#1d4ed8' }}
+                    onClick={() => {
+                      const target = viewingStudent;
+                      setViewingStudent(null);
+                      handleOpenEdit(target);
+                    }}
+                  >
+                    <Edit2 size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-close-modal"
+                    title="លុប"
+                    style={{ color: '#dc2626' }}
+                    onClick={() => {
+                      const target = viewingStudent;
+                      setViewingStudent(null);
+                      if (window.confirm(`តើលោកនាយកពិតជាចង់លុបសិស្ស "${target.nameKh}" មែនទេ?`)) {
+                        deleteStudent(target.id);
+                      }
+                    }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               </div>
 
@@ -1050,143 +1175,6 @@ export const StudentManagement = () => {
                   )}
                 </div>
               </div>
-            </div>
-
-            <div className="modal-footer">
-              <button
-                className="btn-action-print"
-                onClick={() => window.print()}
-              >
-                <Printer size={16} /> បោះពុម្ពប័ណ្ណសិស្ស
-              </button>
-              <button className="btn-primary" onClick={() => setViewingStudent(null)}>
-                បិទ
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* Mobile Student Details Sheet Modal (Toggled by 3-dots button) */}
-      {activeMobileStudent && (
-        <div className="modal-overlay no-print" onClick={() => setActiveMobileStudent(null)}>
-          <div className="mobile-sheet-content" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-sheet-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div
-                  className="mobile-roster-avatar-lg"
-                  style={{ backgroundColor: activeMobileStudent.gender === 'ស្រី' ? '#ec4899' : '#3b82f6' }}
-                >
-                  {activeMobileStudent.photo ? (
-                    <img src={activeMobileStudent.photo} alt={activeMobileStudent.nameKh} className="avatar-img-circle" />
-                  ) : (
-                    <span>{activeMobileStudent.nameKh.charAt(0)}</span>
-                  )}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#1e293b' }}>
-                    {activeMobileStudent.nameKh}
-                  </h3>
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>
-                    {activeMobileStudent.nameEn || 'Student'} • {activeMobileStudent.className}
-                  </span>
-                </div>
-              </div>
-              <button className="btn-close-modal" onClick={() => setActiveMobileStudent(null)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="mobile-sheet-body">
-              <div className="mobile-detail-grid">
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">អត្តលេខសិស្ស</span>
-                  <span className="mobile-detail-val" style={{ fontFamily: 'monospace', color: '#1976d2' }}>
-                    {activeMobileStudent.id}
-                  </span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ភេទ</span>
-                  <span className="mobile-detail-val">{activeMobileStudent.gender}</span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ថ្ងៃខែឆ្នាំកំណើត</span>
-                  <span className="mobile-detail-val">{activeMobileStudent.dob || '-'}</span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ថ្នាក់រៀន</span>
-                  <span className="mobile-detail-val" style={{ fontWeight: 700, color: 'var(--primary-red)' }}>
-                    {activeMobileStudent.className}
-                  </span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">អាណាព្យាបាល</span>
-                  <span className="mobile-detail-val">
-                    {activeMobileStudent.fatherName || activeMobileStudent.motherName || 'អាណាព្យាបាល'}
-                  </span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">លេខទូរស័ព្ទ</span>
-                  {activeMobileStudent.guardianPhone && activeMobileStudent.guardianPhone !== '-' ? (
-                    <a
-                      href={`tel:${activeMobileStudent.guardianPhone}`}
-                      className="mobile-phone-link"
-                    >
-                      <Phone size={14} />
-                      <span>{activeMobileStudent.guardianPhone}</span>
-                    </a>
-                  ) : (
-                    <span className="mobile-detail-val">-</span>
-                  )}
-                </div>
-                <div className="mobile-detail-cell" style={{ gridColumn: 'span 2' }}>
-                  <span className="mobile-detail-label">ទីកន្លែងកំណើត / អាសយដ្ឋាន</span>
-                  <span className="mobile-detail-val">
-                    {activeMobileStudent.pob || activeMobileStudent.address || 'ភូមិបុស្សធំ ឃុំបុស្សខ្នុរ ស្រុកចំការលើ ខេត្តកំពង់ចាម'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mobile-sheet-actions">
-              <button
-                className="btn-action-primary"
-                onClick={() => {
-                  const target = activeMobileStudent;
-                  setActiveMobileStudent(null);
-                  handleOpenEdit(target);
-                }}
-              >
-                <Edit2 size={16} />
-                <span>កែប្រែព័ត៌មាន</span>
-              </button>
-
-              <button
-                className="btn-action-primary"
-                style={{ backgroundColor: '#1976d2' }}
-                onClick={() => {
-                  const target = activeMobileStudent;
-                  setActiveMobileStudent(null);
-                  setViewingStudent(target);
-                }}
-              >
-                <Eye size={16} />
-                <span>មើលជីវប្រវត្តិ</span>
-              </button>
-
-              <button
-                className="btn-action-primary"
-                style={{ backgroundColor: '#c62828' }}
-                onClick={() => {
-                  const target = activeMobileStudent;
-                  setActiveMobileStudent(null);
-                  if (window.confirm(`តើលោកនាយកពិតជាចង់លុបសិស្ស "${target.nameKh}" មែនទេ?`)) {
-                    deleteStudent(target.id);
-                  }
-                }}
-              >
-                <Trash2 size={16} />
-                <span>លុប</span>
-              </button>
             </div>
           </div>
         </div>

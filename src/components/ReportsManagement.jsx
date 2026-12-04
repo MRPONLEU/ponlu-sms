@@ -1955,8 +1955,10 @@ export const ReportsManagement = () => {
   const reportRef = useRef(null);
   const scrollContainerRef = useRef(null);
 
-  // Zoom & Horizontal Scroll state
-  const [zoomLevel, setZoomLevel] = useState(1);
+  // Zoom & Horizontal Scroll state (80% default on mobile)
+  const [zoomLevel, setZoomLevel] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 768 ? 0.8 : 1
+  );
 
   const handleZoomIn = () => {
     setZoomLevel((prev) => Math.min(2.0, +(prev + 0.1).toFixed(2)));
@@ -4104,6 +4106,24 @@ export const ReportsManagement = () => {
     window.print();
   };
 
+  const toolbarActionsRef = useRef({});
+  toolbarActionsRef.current = {
+    filter: () => setShowMobileFilters((prev) => !prev),
+    setting: () => handleOpenSettingsModal(),
+    print: handlePrint
+  };
+
+  useEffect(() => {
+    const onToolbarAction = (e) => {
+      const action = e?.detail;
+      if (action && toolbarActionsRef.current[action]) {
+        toolbarActionsRef.current[action]();
+      }
+    };
+    window.addEventListener('reports-toolbar-action', onToolbarAction);
+    return () => window.removeEventListener('reports-toolbar-action', onToolbarAction);
+  }, []);
+
   // Read saved layout & frame config from template
   const templateConfig = templates?.[reportType] || {};
 
@@ -4130,20 +4150,23 @@ export const ReportsManagement = () => {
 
   const dimensions = getCanvasDimensions(activePaperSize, activeOrientation);
 
-  // Auto-fit to screen on load, report switch, orientation change, or window resize (Desktop & Mobile)
+  // Auto-fit on desktop, default 80% on mobile on load, report switch, orientation change, or window resize
   useEffect(() => {
-    const timer = setTimeout(() => {
-      handleFitToScreen(false);
-    }, 60);
-
-    const handleResize = () => {
-      handleFitToScreen(false);
+    const applyDefaultZoom = () => {
+      if (window.innerWidth <= 768) {
+        setZoomLevel(0.8);
+      } else {
+        handleFitToScreen(false);
+      }
     };
-    window.addEventListener('resize', handleResize);
+
+    const timer = setTimeout(applyDefaultZoom, 60);
+
+    window.addEventListener('resize', applyDefaultZoom);
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', applyDefaultZoom);
     };
   }, [reportType, idCardMode, activePaperSize, activeOrientation]);
 
@@ -5237,8 +5260,7 @@ export const ReportsManagement = () => {
               title={showMobileFilters ? 'លាក់ផ្ទាំងត្រងជម្រើស' : 'បង្ហាញផ្ទាំងត្រងជម្រើស (ថ្នាក់, ខែ...)'}
               aria-label="Filter"
             >
-              <Filter size={15} />
-              <span>Filter</span>
+              <Filter size={16} />
               {(selectedClassId !== 'all' || (isPeriodFilterSupported && periodFilterType !== 'monthly') || effectiveAcademicYear !== defaultSchoolAcademicYear) && (
                 <span
                   style={{
@@ -5260,8 +5282,7 @@ export const ReportsManagement = () => {
               title="កំណត់ទម្រង់របាយការណ៍ (កម្ពស់តារាង, ត្រា, ទម្រង់...)"
               aria-label="Setting"
             >
-              <Settings size={15} color="#0284c7" />
-              <span>Setting</span>
+              <Settings size={16} color="#0284c7" />
             </button>
 
             {/* Print Button */}
@@ -5270,9 +5291,9 @@ export const ReportsManagement = () => {
               className="btn-report-toolbar-action btn-report-print"
               onClick={handlePrint}
               title="បោះពុម្ពរបាយការណ៍"
+              aria-label="បោះពុម្ព"
             >
               <Printer size={16} />
-              <span className="btn-label-text-print">បោះពុម្ព</span>
             </button>
                 </div>
               </>
@@ -11554,25 +11575,9 @@ export const ReportsManagement = () => {
                   <SlidersHorizontal size={20} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '15.5px', fontWeight: 700, color: '#0f172a' }}>
-                    ⚙️ កំណត់ទម្រង់ ៖ {
-                      activeSettingsTab === 'honors' ? 'តារាងកិត្តិយស (Honors Roll Top 5)' :
-                      activeSettingsTab === 'grades' ? 'តារាងស្រង់ពិន្ទុប្រចាំខែ (Landscape)' :
-                      activeSettingsTab === 'grades_2col' ? 'តារាងពិន្ទុ ២ជួរ' :
-                      activeSettingsTab === 'attendance' ? 'សម្រង់អវត្តមានប្រចាំខែ' :
-                      activeSettingsTab === 'tracking_book' ? 'សៀវភៅតាមដានការសិក្សា' :
-                      activeSettingsTab === 'book_borrowing' ? 'បញ្ជីសិស្សខ្ចីសៀវភៅ' :
-                      activeSettingsTab === 'inventory' ? 'បញ្ជីសារពើភ័ណ្ឌ' :
-                      activeSettingsTab === 'committee' ? 'រចនាសម្ព័ន្ធគណៈកម្មាធិការសាខា' :
-                      activeSettingsTab === 'biodata' ? 'ជីវប្រវត្តិសង្ខេបរបស់សិស្ស' :
-                      activeSettingsTab === 'age_report' ? 'របាយការណ៍ចំនួនសិស្សតាមអាយុ' :
-                      activeSettingsTab === 'grade_mention_report' ? 'របាយការណ៍ចំនួនសិស្សតាមនិទ្ទេស' :
-                      'ប័ណ្ណសរសើរ & របាយការណ៍ផ្សេងៗ'
-                    }
+                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                    កំណត់
                   </h3>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11.5px', color: '#64748b' }}>
-                    កំណត់ទម្រង់បង្ហាញសម្រាប់របាយការណ៍បច្ចុប្បន្ន
-                  </p>
                 </div>
               </div>
               <button
@@ -13435,22 +13440,6 @@ export const ReportsManagement = () => {
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
-                  onClick={() => setShowSettingsModal(false)}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    color: '#334155',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: '8px',
-                    padding: '7px 16px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer'
-                  }}
-                >
-                  បិទ
-                </button>
-                <button
-                  type="button"
                   onClick={handleConfirmSettings}
                   style={{
                     display: 'inline-flex',
@@ -13468,7 +13457,7 @@ export const ReportsManagement = () => {
                   }}
                 >
                   <Check size={16} />
-                  <span>✓ បញ្ជាក់</span>
+                  <span>បញ្ជាក់</span>
                 </button>
               </div>
             </div>

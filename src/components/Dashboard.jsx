@@ -13,7 +13,13 @@ import {
   FileText,
   Clock,
   PhoneCall,
-  CheckCircle2
+  CheckCircle2,
+  FileSpreadsheet,
+  ClipboardList,
+  Wallet,
+  Calendar,
+  Bell,
+  Settings
 } from 'lucide-react';
 
 export const Dashboard = () => {
@@ -26,7 +32,10 @@ export const Dashboard = () => {
     attendanceRecords,
     updateStudent,
     showToast,
-    setActiveTab
+    setActiveTab,
+    currentUser,
+    canUserAccessTab,
+    unreadAnnouncementsCount
   } = useSchool();
 
   const [showAbsentModal, setShowAbsentModal] = useState(false);
@@ -141,167 +150,234 @@ export const Dashboard = () => {
     <div className="page-content">
       {/* Top Welcome Card */}
       <div className="dashboard-welcome-banner">
-        <div className="dashboard-welcome-text">
-          <span className="dashboard-welcome-tag">
-            សូមស្វាគមន៍មកកាន់ប្រព័ន្ធគ្រប់គ្រងសាលារៀន
-          </span>
-          <h2 className="dashboard-welcome-title">
-            {schoolInfo.nameKh}
-          </h2>
-          <p className="dashboard-welcome-desc">
-            បាវចនាសាលា៖ «{schoolInfo.motto}» • ឆ្នាំសិក្សា៖ {schoolInfo.academicYear} ({schoolInfo.semester})
-          </p>
-        </div>
-
-        <div className="dashboard-welcome-actions">
-          <button
-            onClick={() => setActiveTab('attendance')}
-            className="dashboard-action-btn primary"
+        <div className="dashboard-welcome-top">
+          <div
+            className="dashboard-welcome-text"
+            style={{ textAlign: 'center', width: '100%' }}
           >
-            <CalendarCheck size={16} /> ស្រង់វត្តមានថ្ងៃនេះ
-          </button>
-          <button
-            onClick={() => setActiveTab('grades')}
-            className="dashboard-action-btn secondary"
-          >
-            <Award size={16} /> តារាងកិត្តិយស
-          </button>
-        </div>
-      </div>
-
-      {/* Metrics Stat Cards */}
-      <div className="stats-grid">
-        <div className="stat-card" onClick={() => setActiveTab('students')} style={{ cursor: 'pointer' }}>
-          <div className="stat-info">
-            <span className="stat-label">សិស្សានុសិស្សសរុប</span>
-            <span className="stat-value">{totalStudents} <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span></span>
-            <span className="stat-sub">សិស្សស្រី៖ {femaleStudents} នាក់ ({Math.round((femaleStudents / totalStudents) * 100)}%)</span>
-          </div>
-          <div className="stat-icon-wrapper bg-crimson">
-            <GraduationCap size={24} />
-          </div>
-        </div>
-
-        <div className="stat-card" onClick={() => setActiveTab('staff')} style={{ cursor: 'pointer' }}>
-          <div className="stat-info">
-            <span className="stat-label">បុគ្គលិក & លោកគ្រូ-អ្នកគ្រូ</span>
-            <span className="stat-value">{staffList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>រូប</span></span>
-            <span className="stat-sub">កំពុងបម្រើការងារ៖ {activeStaff} នាក់ (ស្រី {femaleStaff} នាក់)</span>
-          </div>
-          <div className="stat-icon-wrapper bg-blue">
-            <Users size={24} />
-          </div>
-        </div>
-
-        <div className="stat-card" onClick={() => setActiveTab('classes')} style={{ cursor: 'pointer' }}>
-          <div className="stat-info">
-            <span className="stat-label">ថ្នាក់រៀនសរុប</span>
-            <span className="stat-value">{classList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>ថ្នាក់</span></span>
-            <span className="stat-sub">ចាប់ពី ថ្នាក់ទី១ ដល់ ថ្នាក់ទី៦</span>
-          </div>
-          <div className="stat-icon-wrapper bg-amber">
-            <BookOpen size={24} />
-          </div>
-        </div>
-
-        <div
-          className="stat-card"
-          onClick={() => setShowAbsentModal(true)}
-          style={{
-            cursor: 'pointer',
-            transition: 'all 0.2s ease'
-          }}
-          title="ចុចដើម្បីមើលបញ្ជីឈ្មោះសិស្សអវត្តមាន និងខលទាក់ទងភ្លាមៗ"
-        >
-          <div className="stat-info">
-            <span className="stat-label">ចំនួនសិស្សអវត្តមានថ្ងៃនេះ</span>
-            <span
-              className="stat-value"
+            <span className="dashboard-welcome-tag">
+              សូមស្វាគមន៍!
+            </span>
+            <h2
+              className="dashboard-welcome-title"
               style={{
+                fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
+                fontWeight: 400,
+                marginTop: '6px'
+              }}
+            >
+              {schoolInfo.nameKh}
+            </h2>
+            <p className="dashboard-welcome-desc" style={{ margin: '6px auto 0' }}>
+              «{schoolInfo.motto}»
+            </p>
+          </div>
+        </div>
+
+        {/* Metrics Stat Cards inside Blue Box */}
+        <div className="stats-grid" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+          <div className="stat-card" onClick={() => setActiveTab('students')} style={{ cursor: 'pointer' }}>
+            <div className="stat-info">
+              <span className="stat-label">សិស្សានុសិស្សសរុប</span>
+              <span className="stat-value">{totalStudents} <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span></span>
+              <span className="stat-sub">សិស្សស្រី៖ {femaleStudents} នាក់ ({totalStudents > 0 ? Math.round((femaleStudents / totalStudents) * 100) : 0}%)</span>
+            </div>
+            <div className="stat-icon-wrapper bg-crimson">
+              <GraduationCap size={24} />
+            </div>
+          </div>
+
+          <div className="stat-card" onClick={() => setActiveTab('staff')} style={{ cursor: 'pointer' }}>
+            <div className="stat-info">
+              <span className="stat-label">បុគ្គលិក &amp; លោកគ្រូ-អ្នកគ្រូ</span>
+              <span className="stat-value">{staffList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>រូប</span></span>
+              <span className="stat-sub">កំពុងបម្រើការងារ៖ {activeStaff} នាក់ (ស្រី {femaleStaff} នាក់)</span>
+            </div>
+            <div className="stat-icon-wrapper bg-blue">
+              <Users size={24} />
+            </div>
+          </div>
+
+          <div className="stat-card" onClick={() => setActiveTab('classes')} style={{ cursor: 'pointer' }}>
+            <div className="stat-info">
+              <span className="stat-label">ថ្នាក់រៀនសរុប</span>
+              <span className="stat-value">{classList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>ថ្នាក់</span></span>
+              <span className="stat-sub">ចាប់ពី ថ្នាក់ទី១ ដល់ ថ្នាក់ទី៦</span>
+            </div>
+            <div className="stat-icon-wrapper bg-amber">
+              <BookOpen size={24} />
+            </div>
+          </div>
+
+          <div
+            className="stat-card"
+            onClick={() => setShowAbsentModal(true)}
+            style={{
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+            title="ចុចដើម្បីមើលបញ្ជីឈ្មោះសិស្សអវត្តមាន និងខលទាក់ទងភ្លាមៗ"
+          >
+            <div className="stat-info">
+              <span className="stat-label">ចំនួនសិស្សអវត្តមានថ្ងៃនេះ</span>
+              <span
+                className="stat-value"
+                style={{
+                  color: totalAbsentCount > 0 ? '#dc2626' : '#16a34a'
+                }}
+              >
+                {totalAbsentCount}{' '}
+                <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span>
+              </span>
+              <span
+                className="stat-sub"
+                style={{
+                  color: totalAbsentCount > 0 ? '#b91c1c' : '#2e7d32',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px'
+                }}
+              >
+                {totalAbsentCount > 0 ? (
+                  <>
+                    <PhoneCall size={12} style={{ display: 'inline' }} />
+                    <span>ឥតច្បាប់ {unexcusedCount} • មានច្បាប់ {excusedCount} (ចុចខល)</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={12} style={{ display: 'inline' }} />
+                    <span>វត្តមានពេញលេញ ១០០%</span>
+                  </>
+                )}
+              </span>
+            </div>
+            <div
+              className="stat-icon-wrapper"
+              style={{
+                backgroundColor: totalAbsentCount > 0 ? '#fee2e2' : '#dcfce7',
                 color: totalAbsentCount > 0 ? '#dc2626' : '#16a34a'
               }}
             >
-              {totalAbsentCount}{' '}
-              <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span>
-            </span>
-            <span
-              className="stat-sub"
-              style={{
-                color: totalAbsentCount > 0 ? '#b91c1c' : '#2e7d32',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              {totalAbsentCount > 0 ? (
-                <>
-                  <PhoneCall size={12} style={{ display: 'inline' }} />
-                  <span>ឥតច្បាប់ {unexcusedCount} • មានច្បាប់ {excusedCount} (ចុចខល)</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 size={12} style={{ display: 'inline' }} />
-                  <span>វត្តមានពេញលេញ ១០០%</span>
-                </>
-              )}
-            </span>
-          </div>
-          <div
-            className="stat-icon-wrapper"
-            style={{
-              backgroundColor: totalAbsentCount > 0 ? '#fee2e2' : '#dcfce7',
-              color: totalAbsentCount > 0 ? '#dc2626' : '#16a34a'
-            }}
-          >
-            {totalAbsentCount > 0 ? <PhoneCall size={24} /> : <CheckCircle2 size={24} />}
+              {totalAbsentCount > 0 ? <PhoneCall size={24} /> : <CheckCircle2 size={24} />}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Two Column Layout: Class Enrollment & Top Students */}
-      <div className="dashboard-columns-grid">
-        {/* Class Enrollment Breakdown */}
-        <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e5dfd5', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#2b2520' }}>
-              ចំនួនសិស្សតាមកម្រិតថ្នាក់ (ទី១ ដល់ ទី៦)
-            </h3>
-            <button
-              onClick={() => setActiveTab('classes')}
-              style={{ border: 'none', background: 'transparent', color: '#1976d2', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
-            >
-              មើលលម្អិត &rarr;
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {classList.slice(0, 6).map((c) => {
-              const percentage = Math.min(100, Math.round((c.studentCount / 40) * 100));
+      {/* Quick Access Feature Grid (Square Icon Cards) */}
+      <div className="home-quick-section">
+        <div className="home-quick-header">
+          <h3 className="home-quick-title">មុខងារប្រព័ន្ធ</h3>
+        </div>
+        <div className="home-quick-grid">
+          {[
+            { id: 'students', label: 'សិស្ស', icon: GraduationCap, bg: '#eff6ff', color: '#2563eb' },
+            { id: 'staff', label: 'បុគ្គលិក', icon: Users, bg: '#f5f3ff', color: '#7c3aed' },
+            { id: 'classes', label: 'ថ្នាក់រៀន', icon: BookOpen, bg: '#fff7ed', color: '#ea580c' },
+            { id: 'attendance', label: 'វត្តមាន', icon: CalendarCheck, bg: '#ecfdf5', color: '#059669' },
+            { id: 'grades', label: 'ពិន្ទុ & ចំណាត់ថ្នាក់', icon: Award, bg: '#fef2f2', color: '#dc2626' },
+            { id: 'reports', label: 'របាយការណ៍', icon: FileSpreadsheet, bg: '#eef2ff', color: '#4f46e5' },
+            { id: 'meetings', label: 'ការប្រជុំ', icon: ClipboardList, bg: '#f0fdfa', color: '#0d9488' },
+            { id: 'fundraising', label: 'ប្រមូលថវិកា', icon: Wallet, bg: '#fdf2f8', color: '#db2777' },
+            { id: 'timetable', label: 'កាលវិភាគ', icon: Calendar, bg: '#ecfeff', color: '#0891b2' },
+            { id: 'announcements', label: 'ជូនដំណឹង', icon: Bell, bg: '#fffbeb', color: '#d97706', badge: unreadAnnouncementsCount },
+            { id: 'settings', label: 'ការកំណត់', icon: Settings, bg: '#f1f5f9', color: '#475569' }
+          ]
+            .filter((item) => canUserAccessTab(currentUser, item.id))
+            .map((item) => {
+              const Icon = item.icon;
               return (
-                <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                    <span style={{ fontWeight: 600 }}>{c.name} ({c.room})</span>
-                    <span style={{ color: '#6b635b' }}>
-                      <strong>{c.studentCount}</strong> នាក់ (ស្រី {c.femaleCount} នាក់) • {c.shift.split(' ')[0]}
-                    </span>
+                <button
+                  key={item.id}
+                  type="button"
+                  className="home-quick-card"
+                  onClick={() => setActiveTab(item.id)}
+                >
+                  {item.badge > 0 && (
+                    <span className="home-quick-badge">{item.badge}</span>
+                  )}
+                  <div
+                    className="home-quick-icon-box"
+                    style={{ backgroundColor: item.bg, color: item.color }}
+                  >
+                    <Icon size={24} strokeWidth={2.1} />
                   </div>
-                  <div style={{ width: '100%', height: '8px', backgroundColor: '#eee8df', borderRadius: '4px', overflow: 'hidden' }}>
-                    <div
-                      style={{
-                        width: `${percentage}%`,
-                        height: '100%',
-                        backgroundColor: '#82101e',
-                        borderRadius: '4px',
-                        transition: 'width 0.5s ease'
-                      }}
-                    />
-                  </div>
-                </div>
+                  <span className="home-quick-label">{item.label}</span>
+                </button>
               );
             })}
-          </div>
         </div>
+      </div>
+
+      {/* Two Column Layout: Class Enrollment Bar Chart & Top Students */}
+      <div className="dashboard-columns-grid">
+        {/* Class Enrollment Vertical Bar Chart */}
+        {(() => {
+          const maxStudents = Math.max(20, ...classList.map((c) => Number(c.studentCount) || 0));
+          const chartHeight = 124;
+          return (
+            <div className="enrollment-chart-card">
+              <div className="enrollment-chart-header">
+                <div>
+                  <h3 className="enrollment-chart-title">
+                    ចំនួនសិស្សតាមកម្រិតថ្នាក់
+                  </h3>
+                  <div className="enrollment-chart-legend">
+                    <span className="legend-item">
+                      <span className="legend-dot total" /> សរុប
+                    </span>
+                    <span className="legend-item">
+                      <span className="legend-dot female" /> ស្រី
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setActiveTab('classes')}
+                  style={{ border: 'none', background: 'transparent', color: '#1976d2', fontSize: '13px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                >
+                  មើលលម្អិត &rarr;
+                </button>
+              </div>
+
+              <div className="enrollment-chart-scroll">
+                <div className="enrollment-chart-plot">
+                  <div className="enrollment-grid-lines" style={{ height: `${chartHeight}px` }}>
+                    <span /><span /><span /><span />
+                  </div>
+                  <div className="enrollment-bars-row">
+                    {classList.map((c) => {
+                      const total = Number(c.studentCount) || 0;
+                      const female = Number(c.femaleCount) || 0;
+                      const totalH = Math.max(8, Math.round((total / maxStudents) * chartHeight));
+                      const femaleH = Math.max(8, Math.round((female / maxStudents) * chartHeight));
+                      return (
+                        <div
+                          key={c.id}
+                          className="enrollment-bar-group"
+                          onClick={() => setActiveTab('classes')}
+                          title={`${c.name}៖ សរុប ${total} នាក់ (ស្រី ${female} នាក់)`}
+                        >
+                          <div className="enrollment-bar-pair" style={{ height: `${chartHeight}px` }}>
+                            <div className="enrollment-bar-col">
+                              <span className="enrollment-bar-pill total">{total}</span>
+                              <div className="enrollment-bar total" style={{ height: `${totalH}px` }} />
+                            </div>
+                            <div className="enrollment-bar-col">
+                              <span className="enrollment-bar-pill female">{female}</span>
+                              <div className="enrollment-bar female" style={{ height: `${femaleH}px` }} />
+                            </div>
+                          </div>
+                          <span className="enrollment-bar-label">{c.name}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Top Honor Students Preview */}
         <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e5dfd5', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
