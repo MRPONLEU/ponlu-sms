@@ -27,7 +27,7 @@ const REPORT_SUBMENU_GROUPS = [
     label: 'របាយការណ៍ប្រចាំខែ',
     icon: Calendar,
     defaultReport: 'honors',
-    reportTypes: ['honors', 'grades', 'grades_2col', 'attendance', 'monthly_attendance_matrix', 'tracking_book', 'grade_mention_report']
+    reportTypes: ['honors', 'grades', 'grades_2col', 'student_transcript', 'attendance', 'monthly_attendance_matrix', 'tracking_book', 'grade_mention_report']
   },
   {
     id: 'annual',

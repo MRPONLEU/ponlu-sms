@@ -263,6 +263,7 @@ const REPORT_SUBMENUS = [
       { value: 'honors', label: '🏆 តារាងកិត្តិយសសិស្សឆ្នើម' },
       { value: 'grades', label: '📊 តារាងស្រង់ពិន្ទុប្រចាំខែទូទាំងថ្នាក់' },
       { value: 'grades_2col', label: '📑 តារាងពិន្ទុ ២ជួរ' },
+      { value: 'student_transcript', label: '📄 ព្រឹត្តិបត្រពិន្ទុសិស្សប្រចាំខែ' },
       { value: 'attendance', label: '🗓️ សម្រង់អវត្តមានប្រចាំខែ (ប្រតិទិន ៣១ថ្ងៃ)' },
       { value: 'tracking_book', label: '📘 សៀវភៅតាមដានការសិក្សា' },
       { value: 'grade_mention_report', label: '🏅 របាយការណ៍ចំនួនសិស្សតាមនិទ្ទេស' }
@@ -346,7 +347,7 @@ export const ReportsManagement = () => {
     }
     return base;
   }, [defaultSchoolAcademicYear]);
-  const isPeriodFilterSupported = reportType === 'grade_mention_report' || reportType === 'honors' || reportType === 'certificate' || reportType === 'grades' || reportType === 'grades_2col' || reportType === 'tracking_book';
+  const isPeriodFilterSupported = reportType === 'grade_mention_report' || reportType === 'honors' || reportType === 'certificate' || reportType === 'grades' || reportType === 'grades_2col' || reportType === 'tracking_book' || reportType === 'student_transcript';
   const periodTitlePrefix = periodFilterType === 'semester'
     ? `ប្រចាំ ឆមាសទី ${toKhmerNum(selectedSemester)}`
     : periodFilterType === 'annual'
@@ -544,6 +545,7 @@ export const ReportsManagement = () => {
   }, [templates?.certificate?.frameStyle]);
   const [idCardMode, setIdCardMode] = useState('single'); // 'single' | 'all'
   const [trackingBookMode, setTrackingBookMode] = useState('single'); // 'single' | 'all'
+  const [transcriptMode, setTranscriptMode] = useState('single'); // 'single' | 'all'
   const [trackingPaperSize, setTrackingPaperSize] = useState(() => {
     try {
       const saved = localStorage.getItem('sms_tracking_paper_size');
@@ -987,6 +989,7 @@ export const ReportsManagement = () => {
     certificate: 'ប័ណ្ណសរសើរ',
     grades: 'តារាងស្រង់ពិន្ទុប្រចាំខែ',
     grades_2col: 'តារាងពិន្ទុ ២ជួរ',
+    student_transcript: 'ព្រឹត្តិបត្រពិន្ទុសិស្សប្រចាំខែ',
     attendance: 'សម្រង់អវត្តមានប្រចាំខែ',
     tracking_book: 'សៀវភៅតាមដានការសិក្សា',
     stats: 'របាយការណ៍ស្ថិតិប្រចាំឆ្នាំ',
@@ -1199,6 +1202,8 @@ export const ReportsManagement = () => {
       return 'attendance';
     } else if (type === 'grades_2col') {
       return 'grades_2col';
+    } else if (type === 'student_transcript') {
+      return 'student_transcript';
     } else if (type === 'tracking_book') {
       return 'tracking_book';
     } else if (type === 'book_borrowing') {
@@ -1261,6 +1266,7 @@ export const ReportsManagement = () => {
       honors: 'តារាងកិត្តិយស',
       grades: 'តារាងស្រង់ពិន្ទុ',
       grades_2col: 'តារាងពិន្ទុ ២ជួរ',
+      student_transcript: 'ព្រឹត្តិបត្រពិន្ទុសិស្សប្រចាំខែ',
       attendance: 'តារាងស្រង់អវត្តមាន',
       tracking_book: 'សៀវភៅតាមដានការសិក្សា',
       book_borrowing: 'បញ្ជីសិស្សខ្ចីសៀវភៅ',
@@ -3302,6 +3308,13 @@ export const ReportsManagement = () => {
     return rankedStudents.length > 0 ? rankedStudents : classStudents;
   }, [trackingBookMode, currStudent, rankedStudents, classStudents]);
 
+  const transcriptStudents = useMemo(() => {
+    if (transcriptMode === 'single') {
+      return [currStudent];
+    }
+    return rankedStudents.length > 0 ? rankedStudents : classStudents;
+  }, [transcriptMode, currStudent, rankedStudents, classStudents]);
+
   // Evaluates subject score and grade for Tracking Book table (ទម្រង់៖ ល.រ, មុខវិជ្ជា, ពិន្ទុ, និទ្ទេស, ផ្សេងៗ)
   const getSubjectScoreAndGrade = (student, subject) => {
     if (!student) return { scoreText: '', grade: '', gradeColor: '#0f172a' };
@@ -3945,11 +3958,12 @@ export const ReportsManagement = () => {
     const isIdCardBatch = reportType === 'idcard' && idCardMode === 'all';
     const isGradesMultiPage = (reportType === 'grades' && gradeReportPages.length > 1) || (reportType === 'grades_2col' && grade2ColPages.length > 1);
     const isTrackingBookBatch = reportType === 'tracking_book' && trackingBookMode === 'all';
+    const isTranscriptBatch = reportType === 'student_transcript' && transcriptMode === 'all';
     const isMatrixMultiPage = (reportType === 'monthly_attendance_matrix' || reportType === 'attendance') && attendanceMatrixPages.length > 1;
     const isBookBorrowingBatch = reportType === 'book_borrowing' && bookBorrowingPages.length > 1;
     const isInventoryBatch = reportType === 'inventory' && inventoryPages.length > 1;
     const isCommitteeBatch = (reportType === 'committee' && (committeeSheets.length > 1 || committeeBreakFooterPage)) || (reportType === 'class_mgmt_committee' && (classMgmtSheets.length > 1 || committeeBreakFooterPage));
-    const isBatchMode = isHonorsBatch || isCertificateBatch || isIdCardBatch || isGradesMultiPage || isTrackingBookBatch || isMatrixMultiPage || isBookBorrowingBatch || isInventoryBatch || isCommitteeBatch;
+    const isBatchMode = isHonorsBatch || isCertificateBatch || isIdCardBatch || isGradesMultiPage || isTrackingBookBatch || isTranscriptBatch || isMatrixMultiPage || isBookBorrowingBatch || isInventoryBatch || isCommitteeBatch;
 
     const classLabel = isAllClasses ? 'គ្រប់ថ្នាក់' : currentClass?.name;
     let filename = `របាយការណ៍_${reportType}_${classLabel}.pdf`;
@@ -3992,6 +4006,10 @@ export const ReportsManagement = () => {
       filename = trackingBookMode === 'single'
         ? `សៀវភៅតាមដាន_${currStudent?.nameKh}_${currStudent?.className || classLabel}_${periodShortTag}.pdf`
         : `សៀវភៅតាមដាន_ទាំងអស់_${classLabel}_${periodShortTag}_សរុប${trackingBookStudents.length}នាក់.pdf`;
+    } else if (reportType === 'student_transcript') {
+      filename = transcriptMode === 'single'
+        ? `ព្រឹត្តិបត្រពិន្ទុ_${currStudent?.nameKh}_${currStudent?.className || classLabel}_${periodShortTag}.pdf`
+        : `ព្រឹត្តិបត្រពិន្ទុ_ទាំងអស់_${classLabel}_${periodShortTag}_សរុប${transcriptStudents.length}នាក់.pdf`;
     }
 
     const totalPages = reportType === 'honors'
@@ -4016,6 +4034,8 @@ export const ReportsManagement = () => {
       ? classMgmtSheets.length * (committeeBreakFooterPage ? 2 : 1)
       : reportType === 'tracking_book'
       ? trackingBookStudents.length * (trackingPaperSize === 'a5' && trackingPrintSide === 'both' ? 2 : 1)
+      : reportType === 'student_transcript'
+      ? transcriptStudents.length
       : 1;
     showToast(`កំពុងបង្កើតឯកសារ PDF (${totalPages} ទំព័រ)... សូមរង់ចាំបន្តិច!`, 'info');
 
@@ -4031,10 +4051,10 @@ export const ReportsManagement = () => {
       ? 'portrait'
       : (reportType === 'tracking_book'
         ? (trackingPaperSize === 'a5' ? 'portrait' : 'landscape')
-        : (isBiodata ? 'landscape' : (isCert ? 'landscape' : (reportType === 'grades' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report' ? 'landscape' : (reportType === 'grades_2col' || reportType === 'book_borrowing' || reportType === 'inventory' ? 'portrait' : activeOrientation)))));
+        : (isBiodata ? 'landscape' : (isCert ? 'landscape' : (reportType === 'grades' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report' ? 'landscape' : (reportType === 'grades_2col' || reportType === 'student_transcript' || reportType === 'book_borrowing' || reportType === 'inventory' ? 'portrait' : activeOrientation)))));
 
     const opt = {
-      margin: (isBatchMode || isCert || reportType === 'grades' || reportType === 'grades_2col' || reportType === 'tracking_book' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'book_borrowing' || reportType === 'inventory' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report') ? [0, 0, 0, 0] : (isBiodata ? [6, 6, 6, 6] : (activePaperSize === 'idcard' ? [0, 0, 0, 0] : [4, 4, 4, 4])),
+      margin: (isBatchMode || isCert || reportType === 'grades' || reportType === 'grades_2col' || reportType === 'student_transcript' || reportType === 'tracking_book' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'book_borrowing' || reportType === 'inventory' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report') ? [0, 0, 0, 0] : (isBiodata ? [6, 6, 6, 6] : (activePaperSize === 'idcard' ? [0, 0, 0, 0] : [4, 4, 4, 4])),
       filename,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: {
@@ -4976,8 +4996,8 @@ export const ReportsManagement = () => {
                 ? (biodataPaperSize === 'a3' ? 'A3 landscape' : 'A4 landscape')
                 : (reportType === 'certificate' || reportType === 'grades' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report'
                   ? 'A4 landscape'
-                  : (reportType === 'grades_2col' ? 'A4 portrait' : 'auto')))};
-            margin: ${reportType === 'certificate' || reportType === 'grades' || reportType === 'grades_2col' || reportType === 'tracking_book' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report' ? '0mm' : '8mm'};
+                  : (reportType === 'grades_2col' || reportType === 'student_transcript' ? 'A4 portrait' : 'auto')))};
+            margin: ${reportType === 'certificate' || reportType === 'grades' || reportType === 'grades_2col' || reportType === 'student_transcript' || reportType === 'tracking_book' || reportType === 'monthly_attendance_matrix' || reportType === 'attendance' || reportType === 'committee' || reportType === 'class_mgmt_committee' || reportType === 'age_report' || reportType === 'grade_mention_report' ? '0mm' : '8mm'};
           }
 
           html, body {
@@ -5507,8 +5527,21 @@ export const ReportsManagement = () => {
               </select>
             )}
 
-            {/* Student Selector (When on Single Certificate, Single ID Card, or Single Tracking Book) */}
-            {((reportType === 'certificate' && certMode === 'single') || (reportType === 'idcard' && idCardMode === 'single') || (reportType === 'tracking_book' && trackingBookMode === 'single')) && (
+            {/* Student Transcript Mode Selector (Single vs All) */}
+            {reportType === 'student_transcript' && (
+              <select
+                className="filter-select"
+                value={transcriptMode}
+                onChange={(e) => setTranscriptMode(e.target.value)}
+                style={{ fontWeight: 800, color: '#1e3a8a' }}
+              >
+                <option value="single">ព្រឹត្តិបត្រទោល (សិស្ស ១ នាក់)</option>
+                <option value="all">ព្រឹត្តិបត្រសិស្សទាំងអស់ ({rankedStudents.length} សន្លឹក - A4)</option>
+              </select>
+            )}
+
+            {/* Student Selector (When on Single Certificate, Single ID Card, Single Tracking Book, or Single Transcript) */}
+            {((reportType === 'certificate' && certMode === 'single') || (reportType === 'idcard' && idCardMode === 'single') || (reportType === 'tracking_book' && trackingBookMode === 'single') || (reportType === 'student_transcript' && transcriptMode === 'single')) && (
               <select
                 className="filter-select"
                 value={selectedStudentId || currStudent.id}
@@ -11554,6 +11587,364 @@ export const ReportsManagement = () => {
                 marginTop: '20px'
               })}
             </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            REPORT 15: ព្រឹត្តិបត្រពិន្ទុសិស្សប្រចាំខែ (MONTHLY STUDENT TRANSCRIPT - A4 PORTRAIT)
+            ========================================================================= */}
+        {reportType === 'student_transcript' && (
+          <div
+            ref={reportRef}
+            id="report-pdf-canvas"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: transcriptMode === 'all' ? '24px' : '0',
+              alignItems: 'center',
+              width: '100%'
+            }}
+          >
+            {transcriptStudents.map((st, sIdx) => {
+              const isLastPage = sIdx === transcriptStudents.length - 1;
+              const studentClass = classList.find((c) => c.id === st?.classId || c.name === st?.className) || currentClass;
+              const subjectsForStudent = getActiveSubjectsForClass(studentClass);
+              const rowsList = subjectsForStudent && subjectsForStudent.length > 0 ? subjectsForStudent : TRACKING_BOOK_SUBJECTS;
+              const isCompactRows = rowsList.length > 10;
+
+              const avgNum = Number(st?.avg || 0);
+              const overallLetter = avgNum >= 8.5 ? 'A' : avgNum >= 7.5 ? 'B' : avgNum >= 6.5 ? 'C' : avgNum >= 5.0 ? 'D' : avgNum >= 4.0 ? 'E' : (st?.total > 0 ? 'F' : '-');
+
+              const evalLabelMap = {
+                A: 'ល្អប្រសើរ',
+                B: 'ល្អណាស់',
+                C: 'ល្អ',
+                D: 'ល្អបង្គួរ',
+                E: 'មធ្យម',
+                F: 'ខ្សោយ'
+              };
+
+              const teacherComment = avgNum >= 8.5
+                ? 'លទ្ធផលសិក្សាល្អប្រសើរ ខិតខំប្រឹងប្រែងរៀនសូត្រ'
+                : avgNum >= 7.5
+                ? 'លទ្ធផលសិក្សាល្អណាស់ បន្តខិតខំប្រឹងប្រែងបន្ថែមទៀត'
+                : avgNum >= 6.5
+                ? 'លទ្ធផលសិក្សាល្អ គួរបន្តខិតខំប្រឹងប្រែងរៀនសូត្រ'
+                : avgNum >= 5.0
+                ? 'លទ្ធផលសិក្សាមធ្យម ត្រូវខិតខំរៀនសូត្របន្ថែម'
+                : 'ត្រូវខិតខំប្រឹងប្រែងរៀនសូត្របន្ថែមឱ្យបានខ្លាំង';
+
+              const excusedDays = attendanceMatrixStats.studentAbsenceMap?.[st?.id]?.excused || 0;
+              const unexcusedDays = attendanceMatrixStats.studentAbsenceMap?.[st?.id]?.unexcused || 0;
+              const teacherName = studentClass?.homeroomTeacher || '';
+              const formattedSchoolName = schoolInfo.nameKh
+                ? schoolInfo.nameKh.replace(/^សាលាបឋមសិក្សា(?!\s)/, 'សាលាបឋមសិក្សា ')
+                : 'សាលាបឋមសិក្សា បុស្សធំ';
+
+              return (
+                <div
+                  key={st?.id || sIdx}
+                  className="printable-paper landscape-preview-sheet"
+                  style={{
+                    width: '210mm',
+                    minHeight: '297mm',
+                    backgroundColor: '#ffffff',
+                    padding: '11mm 14mm',
+                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.12)',
+                    fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif",
+                    color: '#0f172a',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    boxSizing: 'border-box',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    pageBreakAfter: isLastPage ? 'auto' : 'always',
+                    breakAfter: isLastPage ? 'auto' : 'page'
+                  }}
+                >
+                  {/* Subtle Watermark Logo */}
+                  <img
+                    src="/logo.png"
+                    alt=""
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: '52%',
+                      left: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      width: '300px',
+                      height: '300px',
+                      objectFit: 'contain',
+                      opacity: 0.08,
+                      pointerEvents: 'none',
+                      zIndex: 0
+                    }}
+                  />
+
+                  <div style={{ position: 'relative', zIndex: 1 }}>
+                    {/* Kingdom Header (Top Center) */}
+                    <div style={{ textAlign: 'center', marginBottom: '4px' }}>
+                      <div style={{ fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moul', serif", fontSize: '13px', color: '#0f172a', lineHeight: 1.55 }}>
+                        ព្រះរាជាណាចក្រកម្ពុជា
+                      </div>
+                      <div style={{ fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moul', serif", fontSize: '13px', color: '#0f172a', lineHeight: 1.55 }}>
+                        ជាតិ សាសនា ព្រះមហាក្សត្រ
+                      </div>
+                      <div style={{ width: '130px', height: '1px', backgroundColor: '#334155', margin: '5px auto 0' }} />
+                    </div>
+
+                    {/* Top Row: School Office (Left) & Gold Grade Medal Badge (Right) */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12.5px', lineHeight: 1.65, color: '#0f172a' }}>
+                        <div>ការិយាល័យ អប់រំ យុវជន និងកីឡា</div>
+                        <div>{schoolInfo.district || 'ស្រុកសូទ្រនិគម'}</div>
+                        <div style={{ fontWeight: 700 }}>{formattedSchoolName}</div>
+                      </div>
+
+                      {/* Gold Ribbon Grade Badge */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '8px', marginTop: '-10px' }}>
+                        <svg width="78" height="84" viewBox="0 0 80 86" fill="none" aria-hidden="true">
+                          {/* Ribbon Tails */}
+                          <path d="M26 52 L16 80 L28 73 L34 83 L40 55 Z" fill="#c2410c" />
+                          <path d="M54 52 L64 80 L52 73 L46 83 L40 55 Z" fill="#ea580c" />
+                          {/* Outer Scalloped Gold Medal */}
+                          <circle cx="40" cy="34" r="24" fill="#d97706" />
+                          <circle cx="40" cy="34" r="20" fill="#fbbf24" stroke="#ffffff" strokeWidth="2.5" />
+                          <circle cx="40" cy="34" r="16" fill="#ffffff" />
+                          {/* Grade Letter */}
+                          <text
+                            x="40"
+                            y="41"
+                            textAnchor="middle"
+                            fontFamily="'Inter', 'Arial', sans-serif"
+                            fontWeight="900"
+                            fontSize="21"
+                            fill="#b45309"
+                          >
+                            {overallLetter}
+                          </text>
+                          {/* Sparkles */}
+                          <path d="M68 12 L70 17 L75 19 L70 21 L68 26 L66 21 L61 19 L66 17 Z" fill="#d97706" />
+                          <path d="M10 60 L11.5 64 L15.5 65.5 L11.5 67 L10 71 L8.5 67 L4.5 65.5 L8.5 64 Z" fill="#d97706" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    {/* Main Title */}
+                    <div style={{ textAlign: 'center', marginTop: '4px', marginBottom: '12px' }}>
+                      <h2
+                        style={{
+                          fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moul', serif",
+                          fontSize: '20px',
+                          fontWeight: 'normal',
+                          color: '#c62828',
+                          margin: 0,
+                          lineHeight: 1.5
+                        }}
+                      >
+                        ព្រឹត្តិបត្រពិន្ទុសិស្ស{periodTitlePrefix}
+                      </h2>
+                      <div style={{ fontSize: '13px', color: '#334155', marginTop: '2px' }}>
+                        ឆ្នាំសិក្សា៖ {effectiveAcademicYear}
+                      </div>
+                    </div>
+
+                    {/* Student Info Strip */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '4px 4px 10px',
+                        fontSize: '13.5px',
+                        color: '#0f172a'
+                      }}
+                    >
+                      <div>
+                        ឈ្មោះសិស្ស៖ <strong style={{ fontWeight: 700 }}>{st?.nameKh || ''}</strong>
+                      </div>
+                      <div>
+                        ភេទ៖ <strong style={{ fontWeight: 700 }}>{st?.gender || ''}</strong>
+                      </div>
+                      <div>
+                        ថ្នាក់ទី៖ <strong style={{ fontWeight: 700 }}>{formatGradeLabel(studentClass?.name || st?.className || '')}</strong>
+                      </div>
+                    </div>
+
+                    {/* Rounded Score Table + Summary Footer */}
+                    <div
+                      style={{
+                        borderRadius: '12px',
+                        border: '1.5px solid #cbd5e1',
+                        overflow: 'hidden',
+                        backgroundColor: 'rgba(255, 255, 255, 0.88)'
+                      }}
+                    >
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: isCompactRows ? '11.5px' : '12.5px' }}>
+                        <thead>
+                          <tr style={{ backgroundColor: '#1e3a8a', color: '#ffffff', height: '38px' }}>
+                            <th style={{ width: '48px', textAlign: 'center', fontWeight: 700, padding: '6px 4px' }}>ល.រ</th>
+                            <th style={{ textAlign: 'left', fontWeight: 700, padding: '6px 10px' }}>មុខវិជ្ជា</th>
+                            <th style={{ width: '115px', textAlign: 'center', fontWeight: 700, padding: '6px 6px' }}>ពិន្ទុទទួលបាន</th>
+                            <th style={{ width: '85px', textAlign: 'center', fontWeight: 700, padding: '6px 6px' }}>និទ្ទេស</th>
+                            <th style={{ width: '175px', textAlign: 'left', fontWeight: 700, padding: '6px 12px' }}>ការវាយតម្លៃ/កត់សម្គាល់</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rowsList.map((subj, rIdx) => {
+                            const { scoreText, grade, gradeColor } = getSubjectScoreAndGrade(st, subj);
+                            const evalText = evalLabelMap[grade] || '';
+                            return (
+                              <tr
+                                key={subj.id || rIdx}
+                                style={{
+                                  height: isCompactRows ? '26px' : '38px',
+                                  borderBottom: '1px solid #e2e8f0',
+                                  backgroundColor: rIdx % 2 === 1 ? 'rgba(248, 250, 252, 0.7)' : 'transparent'
+                                }}
+                              >
+                                <td style={{ textAlign: 'center', color: '#475569', padding: '4px' }}>
+                                  {rIdx + 1}
+                                </td>
+                                <td style={{ textAlign: 'left', color: '#0f172a', padding: '4px 10px', fontWeight: 600 }}>
+                                  {subj.name}
+                                </td>
+                                <td style={{ textAlign: 'center', color: '#0f172a', padding: '4px 6px', fontWeight: 700 }}>
+                                  {scoreText !== '' ? scoreText : '-'}
+                                </td>
+                                <td style={{ textAlign: 'center', padding: '4px 6px' }}>
+                                  {grade ? (
+                                    <span
+                                      style={{
+                                        display: 'inline-block',
+                                        minWidth: '28px',
+                                        padding: '1px 8px',
+                                        borderRadius: '6px',
+                                        border: '1px solid #cbd5e1',
+                                        backgroundColor: '#f8fafc',
+                                        color: gradeColor || '#1e3a8a',
+                                        fontWeight: 700,
+                                        fontSize: isCompactRows ? '11px' : '12px'
+                                      }}
+                                    >
+                                      {grade}
+                                    </span>
+                                  ) : (
+                                    '-'
+                                  )}
+                                </td>
+                                <td style={{ textAlign: 'left', color: '#334155', padding: '4px 12px' }}>
+                                  {evalText || '-'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+
+                      {/* Summary Bar inside Rounded Card */}
+                      <div
+                        style={{
+                          backgroundColor: '#f8fafc',
+                          borderTop: '1.5px solid #cbd5e1',
+                          padding: '10px 18px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          fontSize: '13px',
+                          color: '#0f172a'
+                        }}
+                      >
+                        <div>
+                          ពិន្ទុសរុប៖ <strong style={{ color: '#1d4ed8', fontSize: '14px' }}>{st?.total ?? 0}</strong>
+                        </div>
+                        <div>
+                          មធ្យមភាគ៖ <strong style={{ color: '#059669', fontSize: '14px' }}>{st?.avg !== undefined ? Number(st.avg).toFixed(2) : '0.00'}</strong>
+                        </div>
+                        <div>
+                          ចំណាត់ថ្នាក់៖ <strong style={{ color: '#dc2626', fontSize: '14px' }}>{st?.total > 0 && st?.rank ? st.rank : '-'}</strong>
+                        </div>
+                        <div>
+                          និទ្ទេស៖ <strong style={{ color: '#7c3aed', fontSize: '14px' }}>{st?.total > 0 && st?.grade ? st.grade : '-'}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Conduct, Attendance & Teacher/Parent Feedback Box */}
+                    <div
+                      style={{
+                        marginTop: '14px',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '10px',
+                        padding: '12px 16px',
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        fontSize: '12.5px',
+                        color: '#0f172a'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                        <div>អាកប្បកិរិយា៖ <strong>ល្អ</strong></div>
+                        <div>សីលធម៌៖ <strong>ល្អ</strong></div>
+                        <div>អវត្តមានមានច្បាប់៖ <strong style={{ color: '#0284c7' }}>{excusedDays} ថ្ងៃ</strong></div>
+                        <div>អវត្តមានឥតច្បាប់៖ <strong style={{ color: '#dc2626' }}>{unexcusedDays} ថ្ងៃ</strong></div>
+                      </div>
+                      <div style={{ marginTop: '10px', paddingBottom: '8px', borderBottom: '1px dashed #cbd5e1' }}>
+                        មតិយោបល់គ្រូបន្ទុកថ្នាក់៖{' '}
+                        <span style={{ color: '#1d4ed8', fontStyle: 'italic', fontWeight: 600 }}>
+                          "{teacherComment}"
+                        </span>
+                      </div>
+                      <div style={{ marginTop: '10px', paddingBottom: '14px', borderBottom: '1px dashed #cbd5e1' }}>
+                        មតិយោបល់អាណាព្យាបាល៖
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3-Column Signature Footer */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      zIndex: 1,
+                      marginTop: '16px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1.2fr 1fr',
+                      gap: '12px',
+                      textAlign: 'center',
+                      fontSize: '12px',
+                      color: '#0f172a'
+                    }}
+                  >
+                    <div>
+                      <div>បានឃើញ និងបញ្ជាក់</div>
+                      <div style={{ fontWeight: 700, marginTop: '2px' }}>មាតាបិតា ឬអាណាព្យាបាល</div>
+                      <div style={{ height: '56px' }} />
+                      <div style={{ borderTop: '1px dashed #94a3b8', paddingTop: '5px', color: '#64748b' }}>
+                        (ហត្ថលេខា)
+                      </div>
+                    </div>
+
+                    <div>
+                      <div>{getReportDates('student_transcript').solar}</div>
+                      <div style={{ fontWeight: 700, marginTop: '2px' }}>{isAllClasses ? 'គណៈគ្រប់គ្រងសាលា' : 'គ្រូបន្ទុកថ្នាក់'}</div>
+                      <div style={{ height: '56px' }} />
+                      <div style={{ borderTop: '1px dashed #94a3b8', paddingTop: '5px', fontWeight: 700 }}>
+                        {teacherName || '....................'}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div>{schoolInfo.principalApprovalText || 'បានឃើញ និងឯកភាព'}</div>
+                      <div style={{ fontWeight: 700, marginTop: '2px' }}>{schoolInfo.principalTitle || 'នាយកសាលា'}</div>
+                      <div style={{ height: '56px' }} />
+                      <div style={{ borderTop: '1px dashed #94a3b8', paddingTop: '5px', fontWeight: 700 }}>
+                        {schoolInfo.principal || '....................'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
         </div>
