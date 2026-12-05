@@ -5236,6 +5236,54 @@ export const ReportsManagement = () => {
 
             return (
               <>
+                {/* 3 Report Submenu Tabs */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    width: '100%',
+                    overflowX: 'auto',
+                    scrollbarWidth: 'none',
+                    padding: '4px',
+                    backgroundColor: '#f1f5f9',
+                    borderRadius: '10px',
+                    border: '1px solid #e2e8f0'
+                  }}
+                >
+                  {REPORT_SUBMENUS.map((sm) => {
+                    const isActive = activeSubmenu.id === sm.id;
+                    return (
+                      <button
+                        key={sm.id}
+                        type="button"
+                        onClick={() => {
+                          if (!isActive && sm.items[0]) {
+                            setReportType(sm.items[0].value);
+                          }
+                        }}
+                        style={{
+                          flex: '1 0 auto',
+                          padding: '7px 10px',
+                          borderRadius: '8px',
+                          border: 'none',
+                          fontSize: '12px',
+                          fontWeight: isActive ? 700 : 600,
+                          fontFamily: 'inherit',
+                          whiteSpace: 'nowrap',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                          backgroundColor: isActive ? 'var(--primary-red, #1e3a8a)' : 'transparent',
+                          color: isActive ? '#ffffff' : '#475569',
+                          boxShadow: isActive ? '0 2px 6px rgba(15, 23, 42, 0.16)' : 'none'
+                        }}
+                      >
+                        {sm.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Main Top Row: Report Type Selector + Filter Button + Quick Print */}
                 <div className="reports-top-controls-row">
                   {/* Report Type Selector (Filtered by active submenu) */}

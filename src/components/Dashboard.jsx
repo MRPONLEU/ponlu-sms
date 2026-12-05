@@ -173,94 +173,134 @@ export const Dashboard = () => {
             </p>
           </div>
         </div>
+      </div>
 
-        {/* Metrics Stat Cards inside Blue Box */}
-        <div className="stats-grid" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
-          <div className="stat-card" onClick={() => setActiveTab('students')} style={{ cursor: 'pointer' }}>
-            <div className="stat-info">
-              <span className="stat-label">សិស្សានុសិស្សសរុប</span>
-              <span className="stat-value">{totalStudents} <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span></span>
-              <span className="stat-sub">សិស្សស្រី៖ {femaleStudents} នាក់ ({totalStudents > 0 ? Math.round((femaleStudents / totalStudents) * 100) : 0}%)</span>
-            </div>
-            <div className="stat-icon-wrapper bg-crimson">
-              <GraduationCap size={24} />
-            </div>
+      {/* Metrics Stat Cards (Below Blue Banner, Above Quick Access, Distinct Colors) */}
+      <div className="stats-grid" style={{ width: '100%' }}>
+        <div
+          className="stat-card"
+          onClick={() => setActiveTab('students')}
+          style={{
+            cursor: 'pointer',
+            background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+            border: '1px solid #bfdbfe'
+          }}
+        >
+          <div className="stat-info">
+            <span className="stat-label" style={{ color: '#1e3a8a' }}>សិស្សានុសិស្សសរុប</span>
+            <span className="stat-value" style={{ color: '#1e40af' }}>
+              {totalStudents} <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span>
+            </span>
+            <span className="stat-sub" style={{ color: '#2563eb' }}>
+              សិស្សស្រី៖ {femaleStudents} នាក់ ({totalStudents > 0 ? Math.round((femaleStudents / totalStudents) * 100) : 0}%)
+            </span>
           </div>
-
-          <div className="stat-card" onClick={() => setActiveTab('staff')} style={{ cursor: 'pointer' }}>
-            <div className="stat-info">
-              <span className="stat-label">បុគ្គលិក &amp; លោកគ្រូ-អ្នកគ្រូ</span>
-              <span className="stat-value">{staffList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>រូប</span></span>
-              <span className="stat-sub">កំពុងបម្រើការងារ៖ {activeStaff} នាក់ (ស្រី {femaleStaff} នាក់)</span>
-            </div>
-            <div className="stat-icon-wrapper bg-blue">
-              <Users size={24} />
-            </div>
+          <div className="stat-icon-wrapper" style={{ backgroundColor: '#2563eb', color: '#ffffff' }}>
+            <GraduationCap size={24} />
           </div>
+        </div>
 
-          <div className="stat-card" onClick={() => setActiveTab('classes')} style={{ cursor: 'pointer' }}>
-            <div className="stat-info">
-              <span className="stat-label">ថ្នាក់រៀនសរុប</span>
-              <span className="stat-value">{classList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>ថ្នាក់</span></span>
-              <span className="stat-sub">ចាប់ពី ថ្នាក់ទី១ ដល់ ថ្នាក់ទី៦</span>
-            </div>
-            <div className="stat-icon-wrapper bg-amber">
-              <BookOpen size={24} />
-            </div>
+        <div
+          className="stat-card"
+          onClick={() => setActiveTab('staff')}
+          style={{
+            cursor: 'pointer',
+            background: 'linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)',
+            border: '1px solid #ddd6fe'
+          }}
+        >
+          <div className="stat-info">
+            <span className="stat-label" style={{ color: '#4c1d95' }}>បុគ្គលិក &amp; លោកគ្រូ-អ្នកគ្រូ</span>
+            <span className="stat-value" style={{ color: '#5b21b6' }}>
+              {staffList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>រូប</span>
+            </span>
+            <span className="stat-sub" style={{ color: '#7c3aed' }}>
+              កំពុងបម្រើការងារ៖ {activeStaff} នាក់ (ស្រី {femaleStaff} នាក់)
+            </span>
           </div>
+          <div className="stat-icon-wrapper" style={{ backgroundColor: '#7c3aed', color: '#ffffff' }}>
+            <Users size={24} />
+          </div>
+        </div>
 
-          <div
-            className="stat-card"
-            onClick={() => setShowAbsentModal(true)}
-            style={{
-              cursor: 'pointer',
-              transition: 'all 0.2s ease'
-            }}
-            title="ចុចដើម្បីមើលបញ្ជីឈ្មោះសិស្សអវត្តមាន និងខលទាក់ទងភ្លាមៗ"
-          >
-            <div className="stat-info">
-              <span className="stat-label">ចំនួនសិស្សអវត្តមានថ្ងៃនេះ</span>
-              <span
-                className="stat-value"
-                style={{
-                  color: totalAbsentCount > 0 ? '#dc2626' : '#16a34a'
-                }}
-              >
-                {totalAbsentCount}{' '}
-                <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span>
-              </span>
-              <span
-                className="stat-sub"
-                style={{
-                  color: totalAbsentCount > 0 ? '#b91c1c' : '#2e7d32',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px'
-                }}
-              >
-                {totalAbsentCount > 0 ? (
-                  <>
-                    <PhoneCall size={12} style={{ display: 'inline' }} />
-                    <span>ឥតច្បាប់ {unexcusedCount} • មានច្បាប់ {excusedCount} (ចុចខល)</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 size={12} style={{ display: 'inline' }} />
-                    <span>វត្តមានពេញលេញ ១០០%</span>
-                  </>
-                )}
-              </span>
-            </div>
-            <div
-              className="stat-icon-wrapper"
+        <div
+          className="stat-card"
+          onClick={() => setActiveTab('classes')}
+          style={{
+            cursor: 'pointer',
+            background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
+            border: '1px solid #fde68a'
+          }}
+        >
+          <div className="stat-info">
+            <span className="stat-label" style={{ color: '#78350f' }}>ថ្នាក់រៀនសរុប</span>
+            <span className="stat-value" style={{ color: '#b45309' }}>
+              {classList.length} <span style={{ fontSize: '16px', fontWeight: 500 }}>ថ្នាក់</span>
+            </span>
+            <span className="stat-sub" style={{ color: '#d97706' }}>ចាប់ពី ថ្នាក់ទី១ ដល់ ថ្នាក់ទី៦</span>
+          </div>
+          <div className="stat-icon-wrapper" style={{ backgroundColor: '#d97706', color: '#ffffff' }}>
+            <BookOpen size={24} />
+          </div>
+        </div>
+
+        <div
+          className="stat-card"
+          onClick={() => setShowAbsentModal(true)}
+          style={{
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            background: totalAbsentCount > 0
+              ? 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)'
+              : 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+            border: totalAbsentCount > 0 ? '1px solid #fecdd3' : '1px solid #a7f3d0'
+          }}
+          title="ចុចដើម្បីមើលបញ្ជីឈ្មោះសិស្សអវត្តមាន និងខលទាក់ទងភ្លាមៗ"
+        >
+          <div className="stat-info">
+            <span className="stat-label" style={{ color: totalAbsentCount > 0 ? '#9f1239' : '#065f46' }}>
+              ចំនួនសិស្សអវត្តមានថ្ងៃនេះ
+            </span>
+            <span
+              className="stat-value"
               style={{
-                backgroundColor: totalAbsentCount > 0 ? '#fee2e2' : '#dcfce7',
-                color: totalAbsentCount > 0 ? '#dc2626' : '#16a34a'
+                color: totalAbsentCount > 0 ? '#be123c' : '#047857'
               }}
             >
-              {totalAbsentCount > 0 ? <PhoneCall size={24} /> : <CheckCircle2 size={24} />}
-            </div>
+              {totalAbsentCount}{' '}
+              <span style={{ fontSize: '16px', fontWeight: 500 }}>នាក់</span>
+            </span>
+            <span
+              className="stat-sub"
+              style={{
+                color: totalAbsentCount > 0 ? '#e11d48' : '#059669',
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              {totalAbsentCount > 0 ? (
+                <>
+                  <PhoneCall size={12} style={{ display: 'inline' }} />
+                  <span>ឥតច្បាប់ {unexcusedCount} • មានច្បាប់ {excusedCount} (ចុចខល)</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 size={12} style={{ display: 'inline' }} />
+                  <span>វត្តមានពេញលេញ ១០០%</span>
+                </>
+              )}
+            </span>
+          </div>
+          <div
+            className="stat-icon-wrapper"
+            style={{
+              backgroundColor: totalAbsentCount > 0 ? '#e11d48' : '#059669',
+              color: '#ffffff'
+            }}
+          >
+            {totalAbsentCount > 0 ? <PhoneCall size={24} /> : <CheckCircle2 size={24} />}
           </div>
         </div>
       </div>

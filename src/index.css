@@ -5,6 +5,30 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Siemreap&family=Battambang:wght@400;700&family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=Moul&family=Moulpali&family=Inter:wght@400;500;600;700&display=swap');
 
+@font-face {
+  font-family: 'Khmer OS Siemreap';
+  src: local('Khmer OS Siemreap'), url('/fonts/KhmerOSsiemreap.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Khmer OS Muol Light';
+  src: local('Khmer OS Muol Light'), url('/fonts/KhmerOSmuollight.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Khmer OS Muol';
+  src: local('Khmer OS Muol'), url('/fonts/KhmerOSmuol.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* School Crimson / Maroon Palette (from reference UI) */
   --sidebar-bg-dark: #580a13;
@@ -728,6 +752,20 @@ button, input, select, textarea, table, th, td {
   cursor: pointer;
   outline: none;
   transition: border-color var(--transition-fast);
+}
+
+.attendance-summary-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.attendance-summary-strip::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-select:focus {
@@ -1626,35 +1664,71 @@ button, input, select, textarea, table, th, td {
 /* TOAST NOTIFICATION */
 .toast-container {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  top: 16px;
+  right: 20px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
+  width: auto;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
 }
 
 .toast {
-  display: flex;
+  pointer-events: auto;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   background: #333333;
   color: #ffffff;
-  padding: 12px 18px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  padding: 11px 14px 11px 16px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   font-size: 13.5px;
-  animation: toastSlide 0.3s ease;
+  font-weight: 600;
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+  animation: toastSlide 0.28s ease;
 }
 
-.toast.success { background-color: #1b5e20; }
-.toast.info { background-color: #0d47a1; }
-.toast.warning { background-color: #b78103; }
-.toast.error { background-color: #b71c1c; }
+.toast-message {
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  padding: 2px;
+  margin-left: 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.toast-close-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.toast.success { background-color: #38c152; }
+.toast.info { background-color: #2f8cff; }
+.toast.warning { background-color: #f59e0b; }
+.toast.error { background-color: #ef5350; }
 
 @keyframes toastSlide {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  from { transform: translateY(-18px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 /* =========================================================================
@@ -2548,7 +2622,7 @@ button, input, select, textarea, table, th, td {
     top: 0 !important;
     padding: 13px 16px !important;
     background: linear-gradient(135deg, var(--sidebar-bg-main) 0%, var(--sidebar-bg-dark) 100%) !important;
-    border-radius: 0 0 18px 18px !important;
+    border-radius: 0 !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important;
     justify-content: space-between !important;
     pointer-events: auto;
@@ -2557,7 +2631,7 @@ button, input, select, textarea, table, th, td {
   .mobile-subpage-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     color: #ffffff;
     font-size: 16.5px;
     font-weight: 800;
@@ -2567,6 +2641,27 @@ button, input, select, textarea, table, th, td {
     flex: 1;
     min-width: 0;
     font-family: var(--font-body);
+  }
+
+  .mobile-back-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin-left: -6px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+
+  .mobile-back-btn:active {
+    background: rgba(255, 255, 255, 0.16);
   }
 
   .mobile-header-report-actions {
@@ -2743,6 +2838,7 @@ button, input, select, textarea, table, th, td {
   /* Content & Control Bar on Mobile */
   .page-content {
     padding: 12px 10px;
+    gap: 10px;
   }
 
   .control-bar {
@@ -2752,6 +2848,18 @@ button, input, select, textarea, table, th, td {
     margin-bottom: 8px;
     background: #ffffff;
     border: 1px solid var(--border-light);
+  }
+
+  .control-bar-left {
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .filter-select {
+    max-width: 100%;
+    min-width: 0;
   }
 
   /* Action Banner on Mobile (Adapts to Active Theme) */
@@ -3125,8 +3233,8 @@ button, input, select, textarea, table, th, td {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-x pan-y;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
-    padding-bottom: 6px;
+    scrollbar-color: rgba(15, 23, 42, 0.2) transparent;
+    padding-bottom: 2px;
   }
 
   .stats-grid::-webkit-scrollbar {
@@ -3138,7 +3246,7 @@ button, input, select, textarea, table, th, td {
   }
 
   .stats-grid::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.2);
     border-radius: 999px;
   }
 
@@ -3361,16 +3469,18 @@ button, input, select, textarea, table, th, td {
     height: 0 !important;
   }
 
-  /* Toast Notification on Mobile (Above Bottom Nav) */
+  /* Toast Notification on Mobile (Top Right, Single Line) */
   .toast-container {
-    bottom: 74px;
+    top: 14px;
     right: 12px;
-    left: 12px;
+    left: auto;
+    transform: none;
+    max-width: calc(100vw - 24px);
   }
 
   .toast {
     font-size: 12.5px;
-    padding: 10px 14px;
+    padding: 9px 10px 9px 12px;
   }
 }
 

@@ -11,12 +11,14 @@ import {
   Calendar,
   Bell,
   Settings,
-  X,
   ChevronUp,
   ChevronDown,
   BarChart3,
   ClipboardList,
-  Wallet
+  Wallet,
+  LogOut,
+  LogIn,
+  User
 } from 'lucide-react';
 
 const REPORT_SUBMENU_GROUPS = [
@@ -56,11 +58,22 @@ export const Sidebar = () => {
     mobileMenuOpen,
     closeMobileMenu,
     currentUser,
+    logout,
     canUserAccessTab,
     unreadAnnouncementsCount
   } = useSchool();
 
   const [reportsMenuOpen, setReportsMenuOpen] = useState(true);
+
+  const matchedStaff = currentUser
+    ? staffList.find(
+        (s) =>
+          s.id === currentUser.id ||
+          (currentUser.username && s.username === currentUser.username) ||
+          (currentUser.name && s.nameKh === currentUser.name)
+      )
+    : null;
+  const userPhoto = currentUser?.photo || matchedStaff?.photo || '';
 
   const menuItems = [
     {
@@ -141,28 +154,92 @@ export const Sidebar = () => {
     <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
       {/* Brand Header */}
       <div className="sidebar-header">
-        {/* Mobile Close Button */}
-        <button
-          className="mobile-sidebar-close-btn no-print"
-          onClick={closeMobileMenu}
-          aria-label="បិទម៉ឺនុយ"
-          title="បិទម៉ឺនុយ"
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            width: '100%',
+            padding: '4px 2px',
+            textAlign: 'left'
+          }}
         >
-          <X size={20} />
-        </button>
-
-        <div className="school-logo-badge" title={schoolInfo?.nameKh || 'សាលាបឋមសិក្សាបុស្សធំ'}>
-          <img
-            src="/logo.png"
-            alt="SMS Logo"
-            className="school-logo-img"
-            onError={(e) => {
-              e.currentTarget.src = '/logo.svg';
+          <div
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(255, 255, 255, 0.16)',
+              border: '1.5px solid rgba(255, 255, 255, 0.35)',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+              flexShrink: 0
             }}
-          />
+          >
+            {userPhoto ? (
+              <img
+                src={userPhoto}
+                alt={currentUser?.name || 'User'}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              <User size={20} />
+            )}
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: '14px',
+                fontWeight: 700,
+                color: '#ffffff',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                lineHeight: 1.35
+              }}
+            >
+              {currentUser?.name || 'មិនទាន់ចូលគណនី'}
+            </div>
+            <div
+              style={{
+                fontSize: '11.5px',
+                color: 'rgba(255, 255, 255, 0.72)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                marginTop: '1px'
+              }}
+            >
+              {currentUser?.role || 'ភ្ញៀវ'}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              closeMobileMenu();
+              logout();
+            }}
+            title={currentUser ? 'ចាកចេញពីប្រព័ន្ធ (Logout)' : 'ចូលប្រព័ន្ធ (Login)'}
+            aria-label={currentUser ? 'ចាកចេញ' : 'ចូល'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '6px',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: 'transparent',
+              color: currentUser ? '#fca5a5' : '#93c5fd',
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          >
+            {currentUser ? <LogOut size={19} /> : <LogIn size={19} />}
+          </button>
         </div>
-        <h1 className="school-name-khmer">កម្មវិធីគ្រប់គ្រងសាលារៀនទំនើប</h1>
-        <div className="school-sub-khmer">{schoolInfo?.nameKh || 'សាលាបឋមសិក្សាបុស្សធំ'}</div>
       </div>
 
       {/* Navigation Menu */}

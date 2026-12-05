@@ -16,10 +16,10 @@ import { MeetingsManagement } from './components/MeetingsManagement';
 import { FundraisingManagement } from './components/FundraisingManagement';
 import { LoginScreen } from './components/LoginScreen';
 import {
-  CheckCircle,
+  Check,
   AlertCircle,
   Info,
-  XCircle,
+  X,
   LayoutDashboard,
   CalendarCheck,
   FileSpreadsheet,
@@ -33,6 +33,7 @@ const MainApp = () => {
     activeTab,
     setActiveTab,
     toasts,
+    dismissToast,
     mobileMenuOpen,
     closeMobileMenu,
     toggleMobileMenu
@@ -97,13 +98,12 @@ const MainApp = () => {
   const getToastIcon = (type) => {
     switch (type) {
       case 'success':
-        return <CheckCircle size={18} />;
+        return <Check size={18} strokeWidth={2.6} style={{ flexShrink: 0 }} />;
       case 'warning':
-        return <AlertCircle size={18} />;
       case 'error':
-        return <XCircle size={18} />;
+        return <AlertCircle size={18} strokeWidth={2.2} style={{ flexShrink: 0 }} />;
       default:
-        return <Info size={18} />;
+        return <Info size={18} strokeWidth={2.2} style={{ flexShrink: 0 }} />;
     }
   };
 
@@ -128,14 +128,12 @@ const MainApp = () => {
       {/* Mobile Bottom Navigation Bar */}
       <nav className="mobile-bottom-nav no-print" aria-label="Mobile Navigation">
         <button
-          className={`mobile-nav-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
-          onClick={() => {
-            setActiveTab('dashboard');
-            closeMobileMenu();
-          }}
+          className={`mobile-nav-btn ${mobileMenuOpen ? 'active' : ''}`}
+          onClick={toggleMobileMenu}
+          aria-label="បើកម៉ឺនុយពេញលេញ"
         >
-          <LayoutDashboard size={20} className="mobile-nav-icon" />
-          <span>ទំព័រដើម</span>
+          <Menu size={20} className="mobile-nav-icon" />
+          <span>ម៉ឺនុយ</span>
         </button>
 
         <button
@@ -161,12 +159,14 @@ const MainApp = () => {
         </button>
 
         <button
-          className={`mobile-nav-btn ${mobileMenuOpen ? 'active' : ''}`}
-          onClick={toggleMobileMenu}
-          aria-label="បើកម៉ឺនុយពេញលេញ"
+          className={`mobile-nav-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('dashboard');
+            closeMobileMenu();
+          }}
         >
-          <Menu size={20} className="mobile-nav-icon" />
-          <span>ម៉ឺនុយ</span>
+          <LayoutDashboard size={20} className="mobile-nav-icon" />
+          <span>ទំព័រដើម</span>
         </button>
       </nav>
 
@@ -175,7 +175,15 @@ const MainApp = () => {
         {toasts.map((toast) => (
           <div key={toast.id} className={`toast ${toast.type}`}>
             {getToastIcon(toast.type)}
-            <span>{toast.message}</span>
+            <span className="toast-message">{toast.message}</span>
+            <button
+              type="button"
+              className="toast-close-btn"
+              onClick={() => dismissToast(toast.id)}
+              aria-label="បិទសារ"
+            >
+              <X size={16} strokeWidth={2.4} />
+            </button>
           </div>
         ))}
       </div>

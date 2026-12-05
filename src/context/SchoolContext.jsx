@@ -989,11 +989,15 @@ export const SchoolProvider = ({ children }) => {
 
   // Toast notification helper
   const showToast = (message, type = 'success') => {
-    const id = Date.now();
+    const id = Date.now() + Math.random();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3500);
+  };
+
+  const dismissToast = (id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
   // Staff handlers
@@ -1691,6 +1695,7 @@ export const SchoolProvider = ({ children }) => {
         setViewMode,
         toasts,
         showToast,
+        dismissToast,
         exportBackup,
         importBackup,
         resetToDefault,
