@@ -387,10 +387,10 @@ export const SettingsAndBackup = () => {
                   marginBottom: '4px'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Stamp size={20} color="#dc2626" />
-                    <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: '1 1 200px' }}>
+                    <Stamp size={20} color="#dc2626" style={{ flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#1e293b' }}>
                         ត្រាសាលារៀន (School Official Stamp)
                       </div>
@@ -400,7 +400,7 @@ export const SettingsAndBackup = () => {
                     </div>
                   </div>
                   {formData.schoolStamp && (
-                    <span style={{ fontSize: '11px', backgroundColor: '#dcfce7', color: '#166534', padding: '3px 10px', borderRadius: '12px', fontWeight: 600 }}>
+                    <span style={{ fontSize: '11px', backgroundColor: '#dcfce7', color: '#166534', padding: '3px 10px', borderRadius: '12px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                       ✓ មានត្រារួចរាល់
                     </span>
                   )}
@@ -438,7 +438,7 @@ export const SettingsAndBackup = () => {
                   </div>
 
                   {/* Action Buttons & Details */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minWidth: '220px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 180px', minWidth: 0 }}>
                     <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.45 }}>
                       សូមជ្រើសរើសឯកសាររូបភាពត្រាសាលារៀន (អនុសាសន៍ ៖ ប្រភេទ <strong>PNG ផ្ទៃថ្លា (Transparent)</strong> ឬ <strong>JPG</strong>, ទំហំអតិបរមា 3MB)
                     </div>

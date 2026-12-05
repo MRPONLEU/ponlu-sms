@@ -2612,8 +2612,20 @@ button, input, select, textarea, table, th, td {
   }
 
   .settings-two-col-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .settings-two-col-grid > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    max-width: 100%;
+    min-width: 0;
   }
 }
 
