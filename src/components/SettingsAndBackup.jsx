@@ -155,11 +155,13 @@ export const SettingsAndBackup = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', minWidth: 0, flex: '1 1 240px' }}>
             <div
               style={{
                 width: '42px',
                 height: '42px',
+                minWidth: '42px',
+                flexShrink: 0,
                 borderRadius: '12px',
                 background: 'linear-gradient(135deg, var(--sidebar-bg-main) 0%, var(--sidebar-bg-dark) 100%)',
                 display: 'flex',
@@ -171,7 +173,7 @@ export const SettingsAndBackup = () => {
             >
               <Palette size={22} />
             </div>
-            <div>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <h3 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
                 កំណត់ពណ៌ស្បែកកម្មវិធី (System Color Theme)
               </h3>
