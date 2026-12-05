@@ -340,6 +340,18 @@ button, input, select, textarea, table, th, td {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.sidebar-desktop-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.sidebar-mobile-user {
+  display: none;
+}
+
 .school-logo-badge {
   width: 68px;
   height: 68px;
@@ -2596,6 +2608,19 @@ button, input, select, textarea, table, th, td {
   .sidebar-header {
     position: relative;
     padding: 18px 14px 12px;
+  }
+
+  .sidebar-desktop-brand {
+    display: none;
+  }
+
+  .sidebar-mobile-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 4px 2px;
+    text-align: left;
   }
 
   /* Floating Notification Bell Only on Mobile Dashboard */

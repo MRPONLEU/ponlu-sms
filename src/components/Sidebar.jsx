@@ -154,16 +154,24 @@ export const Sidebar = () => {
     <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
       {/* Brand Header */}
       <div className="sidebar-header">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            width: '100%',
-            padding: '4px 2px',
-            textAlign: 'left'
-          }}
-        >
+        {/* Desktop: Logo & Program Name */}
+        <div className="sidebar-desktop-brand">
+          <div className="school-logo-badge" title={schoolInfo?.nameKh || 'សាលាបឋមសិក្សាបុស្សធំ'}>
+            <img
+              src="/logo.png"
+              alt="SMS Logo"
+              className="school-logo-img"
+              onError={(e) => {
+                e.currentTarget.src = '/logo.svg';
+              }}
+            />
+          </div>
+          <h1 className="school-name-khmer">កម្មវិធីគ្រប់គ្រងសាលារៀនទំនើប</h1>
+          <div className="school-sub-khmer">{schoolInfo?.nameKh || 'សាលាបឋមសិក្សាបុស្សធំ'}</div>
+        </div>
+
+        {/* Mobile: User Profile & Logout */}
+        <div className="sidebar-mobile-user">
           <div
             style={{
               width: '44px',
