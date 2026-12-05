@@ -19,7 +19,8 @@ import {
   Wallet,
   Calendar,
   Bell,
-  Settings
+  Settings,
+  Menu
 } from 'lucide-react';
 
 export const Dashboard = () => {
@@ -35,7 +36,8 @@ export const Dashboard = () => {
     setActiveTab,
     currentUser,
     canUserAccessTab,
-    unreadAnnouncementsCount
+    unreadAnnouncementsCount,
+    toggleMobileMenu
   } = useSchool();
 
   const [showAbsentModal, setShowAbsentModal] = useState(false);
@@ -185,6 +187,15 @@ export const Dashboard = () => {
       <div ref={topSentinelRef} style={{ height: '1px', width: '100%', marginBottom: '-1px', pointerEvents: 'none' }} aria-hidden="true" />
       {/* Top Welcome Card */}
       <div className={`dashboard-welcome-banner ${isScrolled ? 'is-scrolled' : ''}`}>
+        <button
+          type="button"
+          className="dashboard-mobile-menu-btn no-print"
+          onClick={toggleMobileMenu}
+          aria-label="បើកម៉ឺនុយ"
+          title="បើកម៉ឺនុយ"
+        >
+          <Menu size={22} />
+        </button>
         <div className="dashboard-welcome-top">
           <div
             className="dashboard-welcome-text"

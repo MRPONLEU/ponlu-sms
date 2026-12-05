@@ -2103,6 +2103,10 @@ button, input, select, textarea, table, th, td {
   white-space: nowrap;
 }
 
+.dashboard-mobile-menu-btn {
+  display: none;
+}
+
 .dashboard-welcome-banner {
   background: linear-gradient(135deg, var(--sidebar-bg-main) 0%, var(--sidebar-bg-dark) 100%);
   border-radius: 16px;
@@ -3277,6 +3281,28 @@ button, input, select, textarea, table, th, td {
   }
 
   /* Dashboard Welcome Card on Mobile (Sticky Full Bleed to Top) */
+  .dashboard-mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.15s ease;
+  }
+
+  .dashboard-mobile-menu-btn:active {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
   .dashboard-welcome-banner {
     position: sticky;
     top: 0;
@@ -3292,9 +3318,15 @@ button, input, select, textarea, table, th, td {
   }
 
   .dashboard-welcome-banner.is-scrolled {
-    padding: 15px 54px 15px 16px;
+    padding: 15px 54px 15px 56px;
     border-radius: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .dashboard-welcome-banner.is-scrolled .dashboard-mobile-menu-btn {
+    top: 50%;
+    transform: translateY(-50%);
+    left: 12px;
   }
 
   .dashboard-welcome-banner.is-scrolled .dashboard-welcome-text {
@@ -3308,7 +3340,7 @@ button, input, select, textarea, table, th, td {
 
   .dashboard-welcome-banner.is-scrolled .dashboard-welcome-title {
     margin-top: 0 !important;
-    font-size: 16.5px;
+    font-size: 14.5px;
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -3322,7 +3354,7 @@ button, input, select, textarea, table, th, td {
   }
 
   .dashboard-welcome-title {
-    font-size: 18px;
+    font-size: 16.5px;
   }
 
   .dashboard-welcome-desc {
