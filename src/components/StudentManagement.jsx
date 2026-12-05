@@ -83,19 +83,33 @@ export const StudentManagement = () => {
     dob: '2016-01-01',
     classId: classList[0]?.id || 'CLS-G1A',
     className: classList[0]?.name || 'ថ្នាក់ទី១ក',
+    pob: 'ភូមិបុស្សធំ',
     fatherName: '',
     fatherJob: '',
     motherName: '',
     motherJob: '',
     guardianPhone: '',
+    address: 'ភូមិបុស្សធំ',
     village: 'ភូមិបុស្សធំ',
     status: 'active',
     photo: '',
+    isPoor: false,
+    isOrphan: false,
+    isDisability: false,
+    note: '',
     idPoorType: '',
     idPoorExpiry: '',
     idPoorFile: '',
     idPoorFileName: ''
   });
+
+  const getAgeDisplay = (dobStr) => {
+    if (!dobStr) return '-';
+    const birthYear = parseInt(String(dobStr).split('-')[0], 10);
+    if (isNaN(birthYear)) return '-';
+    const age = new Date().getFullYear() - birthYear;
+    return age >= 0 ? `${age} ឆ្នាំ` : '-';
+  };
 
   // Filter students
   const filteredStudents = studentList.filter((st) => {
@@ -125,14 +139,20 @@ export const StudentManagement = () => {
       dob: '2016-01-01',
       classId: classList[0]?.id || 'CLS-G1A',
       className: classList[0]?.name || 'ថ្នាក់ទី១ក',
+      pob: 'ភូមិបុស្សធំ',
       fatherName: '',
       fatherJob: 'កសិករ',
       motherName: '',
       motherJob: 'មេផ្ទះ',
       guardianPhone: '',
+      address: 'ភូមិបុស្សធំ',
       village: 'ភូមិបុស្សធំ',
       status: 'active',
       photo: '',
+      isPoor: false,
+      isOrphan: false,
+      isDisability: false,
+      note: '',
       idPoorType: '',
       idPoorExpiry: '',
       idPoorFile: '',
@@ -150,14 +170,20 @@ export const StudentManagement = () => {
       dob: st.dob,
       classId: st.classId,
       className: st.className,
+      pob: st.pob || st.birthPlace || st.village || 'ភូមិបុស្សធំ',
       fatherName: st.fatherName || '',
       fatherJob: st.fatherJob || '',
       motherName: st.motherName || '',
       motherJob: st.motherJob || '',
       guardianPhone: st.guardianPhone || '',
-      village: st.village || 'ភូមិបុស្សធំ',
+      address: st.address || st.village || 'ភូមិបុស្សធំ',
+      village: st.village || st.address || 'ភូមិបុស្សធំ',
       status: st.status || 'active',
       photo: st.photo || '',
+      isPoor: Boolean(st.isPoor || st.idPoorType),
+      isOrphan: Boolean(st.isOrphan),
+      isDisability: Boolean(st.isDisability),
+      note: st.note || '',
       idPoorType: st.idPoorType || '',
       idPoorExpiry: st.idPoorExpiry || '',
       idPoorFile: st.idPoorFile || '',
@@ -223,6 +249,9 @@ export const StudentManagement = () => {
     const matchedClass = classList.find((c) => c.id === formData.classId);
     const finalData = {
       ...formData,
+      birthPlace: formData.pob || '',
+      village: formData.address || formData.village || 'ភូមិបុស្សធំ',
+      isPoor: Boolean(formData.isPoor || formData.idPoorType),
       className: matchedClass ? matchedClass.name : formData.className
     };
 
@@ -759,7 +788,12 @@ export const StudentManagement = () => {
                     </select>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">ថ្ងៃខែឆ្នាំកំណើត</label>
+                    <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>ថ្ងៃ/ខែ/ឆ្នាំកំណើត</span>
+                      <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#1d4ed8', background: '#eff6ff', padding: '1px 7px', borderRadius: '6px' }}>
+                        អាយុ៖ {getAgeDisplay(formData.dob)}
+                      </span>
+                    </label>
                     <input
                       type="date"
                       className="form-input"
@@ -792,15 +826,26 @@ export const StudentManagement = () => {
                     </select>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">ទីកន្លែងកំណើត / ភូមិ</label>
+                    <label className="form-label">ទីកន្លែងកំណើត</label>
                     <input
                       type="text"
                       className="form-input"
-                      value={formData.village}
-                      onChange={(e) => setFormData({ ...formData, village: e.target.value })}
-                      placeholder="ភូមិបុស្សធំ"
+                      value={formData.pob}
+                      onChange={(e) => setFormData({ ...formData, pob: e.target.value })}
+                      placeholder="ភូមិ ឃុំ ស្រុក ខេត្ត"
                     />
                   </div>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: '12px' }}>
+                  <label className="form-label">អាសយដ្ឋានសព្វថ្ងៃ</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value, village: e.target.value })}
+                    placeholder="ភូមិ ឃុំ ស្រុក ខេត្ត"
+                  />
                 </div>
 
                 <div className="form-grid-2">
@@ -894,7 +939,10 @@ export const StudentManagement = () => {
                       <select
                         className="form-select"
                         value={formData.idPoorType}
-                        onChange={(e) => setFormData({ ...formData, idPoorType: e.target.value })}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData({ ...formData, idPoorType: val, isPoor: val ? true : formData.isPoor });
+                        }}
                       >
                         <option value="">គ្មានបណ្ណក្រីក្រ</option>
                         <option value="ក្រ១">ក្រ១ (បណ្ណក្រីក្រកម្រិត ១)</option>
@@ -989,6 +1037,57 @@ export const StudentManagement = () => {
                         />
                       </div>
                     )}
+                  </div>
+                </div>
+
+                {/* Special Statuses (ក្រីក្រ / កំព្រា / ពិការ) & Notes (ផ្សេងៗ) */}
+                <div
+                  style={{
+                    marginTop: '12px',
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    backgroundColor: '#f8fafc',
+                    border: '1px solid #e2e8f0'
+                  }}
+                >
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
+                    ស្ថានភាពពិសេស (សម្រាប់របាយការណ៍ជីវប្រវត្តិ)
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '10px' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: '#b91c1c' }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.isPoor)}
+                        onChange={(e) => setFormData({ ...formData, isPoor: e.target.checked })}
+                      />
+                      <span>ក្រីក្រ</span>
+                    </label>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: '#b45309' }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.isOrphan)}
+                        onChange={(e) => setFormData({ ...formData, isOrphan: e.target.checked })}
+                      />
+                      <span>កំព្រា</span>
+                    </label>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: '#4338ca' }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.isDisability)}
+                        onChange={(e) => setFormData({ ...formData, isDisability: e.target.checked })}
+                      />
+                      <span>ពិការ</span>
+                    </label>
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">ផ្សេងៗ (សេចក្តីផ្សេងៗ)</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={formData.note}
+                      onChange={(e) => setFormData({ ...formData, note: e.target.value })}
+                      placeholder="បញ្ចូលកំណត់សម្គាល់បន្ថែម..."
+                    />
                   </div>
                 </div>
               </div>
@@ -1136,15 +1235,23 @@ export const StudentManagement = () => {
                   <div style={{ fontWeight: 700, fontFamily: 'monospace', color: '#1976d2' }}>{viewingStudent.id}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ថ្ងៃខែឆ្នាំកំណើត</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.dob}</div>
+                  <span style={{ fontSize: '12px', color: '#777' }}>ថ្ងៃខែឆ្នាំកំណើត / អាយុ</span>
+                  <div style={{ fontWeight: 700 }}>{viewingStudent.dob} ({getAgeDisplay(viewingStudent.dob)})</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ឪពុក</span>
+                  <span style={{ fontSize: '12px', color: '#777' }}>ទីកន្លែងកំណើត</span>
+                  <div style={{ fontWeight: 700 }}>{viewingStudent.pob || viewingStudent.birthPlace || viewingStudent.village || 'ភូមិបុស្សធំ'}</div>
+                </div>
+                <div>
+                  <span style={{ fontSize: '12px', color: '#777' }}>អាសយដ្ឋានសព្វថ្ងៃ</span>
+                  <div style={{ fontWeight: 700 }}>{viewingStudent.address || viewingStudent.village || 'ភូមិបុស្សធំ'}</div>
+                </div>
+                <div>
+                  <span style={{ fontSize: '12px', color: '#777' }}>ឪពុក និងមុខរបរ</span>
                   <div style={{ fontWeight: 700 }}>{viewingStudent.fatherName || '-'} ({viewingStudent.fatherJob || 'កសិករ'})</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ម្តាយ</span>
+                  <span style={{ fontSize: '12px', color: '#777' }}>ម្តាយ និងមុខរបរ</span>
                   <div style={{ fontWeight: 700 }}>{viewingStudent.motherName || '-'} ({viewingStudent.motherJob || 'មេផ្ទះ'})</div>
                 </div>
                 <div>
@@ -1152,8 +1259,18 @@ export const StudentManagement = () => {
                   <div style={{ fontWeight: 700 }}>{viewingStudent.guardianPhone || '-'}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>អាសយដ្ឋាន</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.village || 'ភូមិបុស្សធំ'}</div>
+                  <span style={{ fontSize: '12px', color: '#777' }}>ស្ថានភាព (ក្រីក្រ / កំព្រា / ពិការ)</span>
+                  <div style={{ fontWeight: 700 }}>
+                    {[
+                      (viewingStudent.idPoorType || viewingStudent.isPoor) ? (viewingStudent.idPoorType || 'ក្រីក្រ') : null,
+                      viewingStudent.isOrphan ? 'កំព្រា' : null,
+                      viewingStudent.isDisability ? 'ពិការ' : null
+                    ].filter(Boolean).join(' • ') || 'ធម្មតា'}
+                  </div>
+                </div>
+                <div>
+                  <span style={{ fontSize: '12px', color: '#777' }}>ផ្សេងៗ</span>
+                  <div style={{ fontWeight: 700 }}>{viewingStudent.note || '-'}</div>
                 </div>
                 <div>
                   <span style={{ fontSize: '12px', color: '#777' }}>បណ្ណក្រីក្រ (IDPoor)</span>
