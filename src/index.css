@@ -3288,6 +3288,31 @@ button, input, select, textarea, table, th, td {
     width: calc(100% + 20px);
     padding: 24px 14px 16px;
     border-radius: 0 0 22px 22px;
+    transition: padding 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dashboard-welcome-banner.is-scrolled {
+    padding: 15px 54px 15px 16px;
+    border-radius: 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .dashboard-welcome-banner.is-scrolled .dashboard-welcome-text {
+    text-align: left !important;
+  }
+
+  .dashboard-welcome-banner.is-scrolled .dashboard-welcome-tag,
+  .dashboard-welcome-banner.is-scrolled .dashboard-welcome-desc {
+    display: none;
+  }
+
+  .dashboard-welcome-banner.is-scrolled .dashboard-welcome-title {
+    margin-top: 0 !important;
+    font-size: 16.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .dashboard-welcome-top {

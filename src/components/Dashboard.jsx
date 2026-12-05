@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSchool } from '../context/SchoolContext';
 import { AbsentStudentsModal } from './AbsentStudentsModal';
 import {
@@ -39,6 +39,20 @@ export const Dashboard = () => {
   } = useSchool();
 
   const [showAbsentModal, setShowAbsentModal] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      setIsScrolled((prev) => {
+        if (!prev && y > 45) return true;
+        if (prev && y < 10) return false;
+        return prev;
+      });
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Aggregate stats
   const totalStudents = classList.reduce((acc, c) => acc + (c.studentCount || 0), 0) || studentList.length;
@@ -149,7 +163,7 @@ export const Dashboard = () => {
   return (
     <div className="page-content">
       {/* Top Welcome Card */}
-      <div className="dashboard-welcome-banner">
+      <div className={`dashboard-welcome-banner ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="dashboard-welcome-top">
           <div
             className="dashboard-welcome-text"
