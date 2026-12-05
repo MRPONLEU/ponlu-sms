@@ -2987,6 +2987,14 @@ button, input, select, textarea, table, th, td {
     border: 1px solid var(--border-light);
   }
 
+  .control-bar.classes-control-bar {
+    padding: 0;
+    background: transparent;
+    border: none;
+    margin-bottom: 4px;
+    box-shadow: none;
+  }
+
   .control-bar-left {
     flex-wrap: wrap !important;
     min-width: 0 !important;

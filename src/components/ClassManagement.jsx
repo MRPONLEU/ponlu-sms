@@ -349,12 +349,52 @@ export const ClassManagement = () => {
   return (
     <div className="page-content">
       {/* Top Controls */}
-      <div className="control-bar no-print">
-        <div className="control-bar-left">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '14px', fontWeight: 600, color: '#443c34' }}>
-              ចំនួនថ្នាក់រៀនសរុប៖ <strong>{classList.length}</strong> ថ្នាក់ (កម្រិតទី១ ដល់ ទី៦)
-            </span>
+      <div className="control-bar classes-control-bar no-print">
+        <div className="control-bar-left" style={{ flex: 1 }}>
+          <div
+            className="classes-summary-stat-card"
+            style={{
+              background: 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
+              borderRadius: '16px',
+              padding: '16px 20px',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '16px',
+              boxShadow: '0 10px 24px -6px rgba(180, 83, 9, 0.45)',
+              width: '100%'
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255, 255, 255, 0.92)' }}>
+                ថ្នាក់រៀនសរុប
+              </span>
+              <div style={{ fontSize: '28px', fontWeight: 800, lineHeight: 1.15, color: '#ffffff' }}>
+                {classList.length}{' '}
+                <span style={{ fontSize: '15px', fontWeight: 600 }}>ថ្នាក់</span>
+              </div>
+              <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgba(255, 255, 255, 0.88)' }}>
+                ចាប់ពី ថ្នាក់ទី១ ដល់ ថ្នាក់ទី៦
+              </span>
+            </div>
+            <div
+              style={{
+                width: '48px',
+                height: '48px',
+                minWidth: '48px',
+                borderRadius: '14px',
+                backgroundColor: 'rgba(255, 255, 255, 0.22)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <BookOpen size={24} />
+            </div>
           </div>
         </div>
 
