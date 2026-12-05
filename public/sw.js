@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bosthom-sms-v1';
+const CACHE_NAME = 'bosthom-sms-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

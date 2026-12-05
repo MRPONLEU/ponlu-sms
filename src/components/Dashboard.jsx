@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSchool } from '../context/SchoolContext';
 import { AbsentStudentsModal } from './AbsentStudentsModal';
 import {
@@ -40,18 +40,38 @@ export const Dashboard = () => {
 
   const [showAbsentModal, setShowAbsentModal] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const topSentinelRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const handleScroll = (e) => {
+      let scrolledPast = false;
+      if (topSentinelRef.current) {
+        const rect = topSentinelRef.current.getBoundingClientRect();
+        setIsScrolled((prev) => {
+          if (!prev && rect.top < -35) return true;
+          if (prev && rect.top > -10) return false;
+          return prev;
+        });
+        return;
+      }
+      const y = Math.max(
+        window.scrollY || 0,
+        document.documentElement?.scrollTop || 0,
+        document.body?.scrollTop || 0,
+        e?.target?.scrollTop || 0
+      );
       setIsScrolled((prev) => {
         if (!prev && y > 45) return true;
         if (prev && y < 10) return false;
         return prev;
       });
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    document.body.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll, { capture: true });
+      document.body.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Aggregate stats
@@ -162,6 +182,7 @@ export const Dashboard = () => {
 
   return (
     <div className="page-content">
+      <div ref={topSentinelRef} style={{ height: '1px', width: '100%', marginBottom: '-1px', pointerEvents: 'none' }} aria-hidden="true" />
       {/* Top Welcome Card */}
       <div className={`dashboard-welcome-banner ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="dashboard-welcome-top">
