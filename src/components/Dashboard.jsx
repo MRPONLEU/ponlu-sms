@@ -182,8 +182,8 @@ export const Dashboard = () => {
   const excusedCount = absentStudentsToday.filter((s) => s.absenceType === 'excused').length;
 
   return (
-    <div className="page-content">
-      <div ref={topSentinelRef} style={{ height: '1px', width: '100%', marginBottom: '-1px', pointerEvents: 'none' }} aria-hidden="true" />
+    <div className="page-content" style={{ position: 'relative' }}>
+      <div ref={topSentinelRef} style={{ position: 'absolute', top: 0, left: 0, height: '1px', width: '1px', pointerEvents: 'none' }} aria-hidden="true" />
       {/* Top Welcome Card */}
       <div className={`dashboard-welcome-banner ${isScrolled ? 'is-scrolled' : ''}`}>
         <button
