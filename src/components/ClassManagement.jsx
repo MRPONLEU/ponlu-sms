@@ -349,8 +349,8 @@ export const ClassManagement = () => {
   return (
     <div className="page-content">
       {/* Top Controls */}
-      <div className="control-bar classes-control-bar no-print">
-        <div className="control-bar-left" style={{ flex: 1 }}>
+      <div className="control-bar classes-control-bar no-print" style={{ padding: 0, background: 'transparent', border: 'none', boxShadow: 'none' }}>
+        <div className="control-bar-left" style={{ flex: 1, width: '100%' }}>
           <div
             className="classes-summary-stat-card"
             style={{
@@ -361,7 +361,8 @@ export const ClassManagement = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '16px',
+              gap: '14px',
+              flexWrap: 'wrap',
               boxShadow: '0 10px 24px -6px rgba(180, 83, 9, 0.45)',
               width: '100%'
             }}
@@ -378,31 +379,49 @@ export const ClassManagement = () => {
                 ចាប់ពី ថ្នាក់ទី១ ដល់ ថ្នាក់ទី៦
               </span>
             </div>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                minWidth: '48px',
-                borderRadius: '14px',
-                backgroundColor: 'rgba(255, 255, 255, 0.22)',
-                border: '1px solid rgba(255, 255, 255, 0.28)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <BookOpen size={24} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+              <button
+                type="button"
+                onClick={handleOpenAdd}
+                title="បង្កើតថ្នាក់ថ្មី & រើសមុខវិជ្ជា"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#ffffff',
+                  color: '#b45309',
+                  border: 'none',
+                  padding: '9px 14px',
+                  borderRadius: '12px',
+                  fontSize: '13px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.14)',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <Plus size={17} strokeWidth={2.5} />
+                <span>បង្កើតថ្នាក់ថ្មី</span>
+              </button>
+              <div
+                style={{
+                  width: '44px',
+                  height: '44px',
+                  minWidth: '44px',
+                  borderRadius: '12px',
+                  backgroundColor: 'rgba(255, 255, 255, 0.22)',
+                  border: '1px solid rgba(255, 255, 255, 0.28)',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
+              >
+                <BookOpen size={22} />
+              </div>
             </div>
           </div>
-        </div>
-
-        <div className="control-bar-right">
-          <button className="btn-action-primary" onClick={handleOpenAdd} title="បង្កើតថ្នាក់ថ្មី & រើសមុខវិជ្ជា">
-            <Plus size={18} />
-            <span>បង្កើតថ្នាក់ថ្មី</span>
-          </button>
         </div>
       </div>
 
