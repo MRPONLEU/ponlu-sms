@@ -399,41 +399,6 @@ export const ClassManagement = () => {
         </div>
 
         <div className="control-bar-right">
-          <button
-            className="btn-action-primary"
-            style={{ backgroundColor: '#0284c7', display: 'flex', alignItems: 'center', gap: '6px' }}
-            onClick={() => {
-              if (window.confirm('តើលោកអ្នកចង់កំណត់មុខវិជ្ជាថ្មីទាំង ២០ មុខ ទៅគ្រប់ថ្នាក់ទាំងអស់មែនទេ?')) {
-                syncAllClassesToDefaultSubjects();
-              }
-            }}
-            title="ធ្វើបច្ចុប្បន្នភាពមុខវិជ្ជាស្តង់ដារ ២០ មុខ ទៅគ្រប់ថ្នាក់ទាំងអស់"
-          >
-            <RefreshCw size={15} />
-            <span>កំណត់មុខវិជ្ជាគ្រប់ថ្នាក់ (២០មុខ)</span>
-          </button>
-          <button
-            className="btn-action-primary"
-            style={{ backgroundColor: '#1976d2', display: 'flex', alignItems: 'center', gap: '6px' }}
-            onClick={() => setSubjectModal({ isOpen: true, classId: 'all' })}
-            title="ការកំណត់មុខវិជ្ជា និងពុម្ពពិន្ទុទូទៅ"
-          >
-            <BookOpen size={16} />
-            <span>ការកំណត់មុខវិជ្ជាទូទៅ</span>
-          </button>
-          <button
-            className="btn-action-primary"
-            style={{ backgroundColor: '#107c41', display: 'flex', alignItems: 'center', gap: '6px' }}
-            onClick={() => setImportClassModal({ isOpen: true, classId: null })}
-            title="នាំចូលសិស្សពី Excel (MoEYS / PLP)"
-          >
-            <FileSpreadsheet size={16} />
-            <span>នាំចូលសិស្សពី Excel</span>
-          </button>
-          <button className="btn-action-print" onClick={() => window.print()} title="បោះពុម្ពបញ្ជីថ្នាក់">
-            <Printer size={16} />
-            <span>បោះពុម្ពតារាងថ្នាក់</span>
-          </button>
           <button className="btn-action-primary" onClick={handleOpenAdd} title="បង្កើតថ្នាក់ថ្មី & រើសមុខវិជ្ជា">
             <Plus size={18} />
             <span>បង្កើតថ្នាក់ថ្មី</span>
