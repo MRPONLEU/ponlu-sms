@@ -1275,6 +1275,102 @@ button, input, select, textarea, table, th, td {
   box-shadow: var(--shadow-md);
 }
 
+.class-card.modern-class-card {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: #ffffff;
+}
+
+.class-card.modern-class-card:hover {
+  transform: translateY(-4px);
+}
+
+.modern-class-hero {
+  position: relative;
+  padding: 16px 18px 14px;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.modern-class-floral {
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  width: 96px;
+  height: 96px;
+  color: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+}
+
+.modern-class-hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modern-class-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.modern-class-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.modern-class-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.modern-class-play-btn:hover {
+  background: rgba(255, 255, 255, 0.36);
+  transform: scale(1.06);
+}
+
+.modern-class-hero-stats {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.modern-class-big-num {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.modern-class-sub-num {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
 .class-card-header {
   padding: 16px;
   background: linear-gradient(135deg, #f9f7f4 0%, #eee8df 100%);

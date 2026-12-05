@@ -18,6 +18,73 @@ import { StudentImportModal } from './StudentImportModal';
 import { SubjectConfigurationModal } from './SubjectConfigurationModal';
 import { SUBJECT_GROUPS, initialSubjectTemplates } from '../data/subjectData';
 
+const CLASS_CARD_THEMES = [
+  {
+    from: '#d473b8',
+    to: '#8a47a8',
+    shadow: 'rgba(138, 71, 168, 0.32)',
+    accent: '#7e22ce',
+    tint: '#faf5ff',
+    border: '#e9d5ff'
+  },
+  {
+    from: '#38bdf8',
+    to: '#2563eb',
+    shadow: 'rgba(37, 99, 235, 0.28)',
+    accent: '#1d4ed8',
+    tint: '#eff6ff',
+    border: '#bfdbfe'
+  },
+  {
+    from: '#34d399',
+    to: '#059669',
+    shadow: 'rgba(5, 150, 105, 0.28)',
+    accent: '#047857',
+    tint: '#ecfdf5',
+    border: '#a7f3d0'
+  },
+  {
+    from: '#fb923c',
+    to: '#ea580c',
+    shadow: 'rgba(234, 88, 12, 0.28)',
+    accent: '#c2410c',
+    tint: '#fff7ed',
+    border: '#fed7aa'
+  },
+  {
+    from: '#818cf8',
+    to: '#4f46e5',
+    shadow: 'rgba(79, 70, 229, 0.28)',
+    accent: '#4338ca',
+    tint: '#eef2ff',
+    border: '#c7d2fe'
+  },
+  {
+    from: '#fb7185',
+    to: '#e11d48',
+    shadow: 'rgba(225, 29, 72, 0.28)',
+    accent: '#be123c',
+    tint: '#fff1f2',
+    border: '#fecdd3'
+  },
+  {
+    from: '#2dd4bf',
+    to: '#0d9488',
+    shadow: 'rgba(13, 148, 136, 0.28)',
+    accent: '#0f766e',
+    tint: '#f0fdfa',
+    border: '#99f6e4'
+  },
+  {
+    from: '#fbbf24',
+    to: '#d97706',
+    shadow: 'rgba(217, 119, 6, 0.28)',
+    accent: '#b45309',
+    tint: '#fffbeb',
+    border: '#fde68a'
+  }
+];
+
 export const ClassManagement = () => {
   const {
     classList,
@@ -336,7 +403,7 @@ export const ClassManagement = () => {
 
       {/* Class Cards Grid */}
       <div className="cards-grid">
-        {classList.map((cls) => {
+        {classList.map((cls, idx) => {
           const matchingStudents = studentList.filter(
             (st) => st.classId === cls.id || st.className === cls.name
           );
@@ -344,21 +411,70 @@ export const ClassManagement = () => {
           const femaleInClass = matchingStudents.length > 0
             ? matchingStudents.filter((st) => st.gender === 'ស្រី').length
             : cls.femaleCount;
+          const theme = CLASS_CARD_THEMES[idx % CLASS_CARD_THEMES.length];
 
           return (
-            <div key={cls.id} className="class-card">
-              <div className="class-card-header">
-                <div>
-                  <h3 className="class-card-title">{cls.name}</h3>
-                  <span style={{ fontSize: '11.5px', color: '#6b635b' }}>{cls.room}</span>
+            <div
+              key={cls.id}
+              className="class-card modern-class-card"
+              style={{ boxShadow: `0 12px 26px -8px ${theme.shadow}` }}
+            >
+              {/* Modern Gradient Hero Header */}
+              <div
+                className="modern-class-hero"
+                style={{
+                  background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`
+                }}
+              >
+                {/* Decorative Floral / Petal Watermark */}
+                <svg
+                  className="modern-class-floral"
+                  viewBox="0 0 120 120"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <circle cx="96" cy="96" r="14" />
+                  <ellipse cx="96" cy="64" rx="7" ry="16" />
+                  <ellipse cx="96" cy="64" rx="7" ry="16" transform="rotate(-30 96 96)" />
+                  <ellipse cx="96" cy="64" rx="7" ry="16" transform="rotate(-60 96 96)" />
+                  <ellipse cx="96" cy="64" rx="7" ry="16" transform="rotate(-90 96 96)" />
+                  <ellipse cx="96" cy="40" rx="4" ry="8" transform="rotate(-15 96 96)" />
+                  <ellipse cx="96" cy="40" rx="4" ry="8" transform="rotate(-45 96 96)" />
+                  <ellipse cx="96" cy="40" rx="4" ry="8" transform="rotate(-75 96 96)" />
+                </svg>
+
+                <div className="modern-class-hero-top">
+                  <div>
+                    <h3 className="modern-class-title">{cls.name}</h3>
+                    <div className="modern-class-meta">
+                      <span>{cls.room}</span>
+                      <span>•</span>
+                      <span>{cls.shift.split(' ')[0]}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="modern-class-play-btn"
+                    onClick={() => handleViewRoster(cls)}
+                    title={`បើកបញ្ជីសិស្ស ${cls.name}`}
+                    aria-label={`បើកបញ្ជីសិស្ស ${cls.name}`}
+                  >
+                    <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true">
+                      <path d="M1.5 1.1C1.5 0.65 2.0 0.38 2.38 0.62L9.88 5.52C10.22 5.74 10.22 6.26 9.88 6.48L2.38 11.38C2.0 11.62 1.5 11.35 1.5 10.9V1.1Z" />
+                    </svg>
+                  </button>
                 </div>
-                <span className="class-card-badge">{cls.shift.split(' ')[0]}</span>
+
+                <div className="modern-class-hero-stats">
+                  <span className="modern-class-big-num">{currentCount}</span>
+                  <span className="modern-class-sub-num">/ {femaleInClass} ស្រី</span>
+                </div>
               </div>
 
               <div className="class-card-body">
                 <div className="class-info-row">
                   <span className="class-info-label">គ្រូប្រចាំថ្នាក់៖</span>
-                  <span className="class-info-val" style={{ color: '#82101e' }}>
+                  <span className="class-info-val" style={{ color: theme.accent, fontWeight: 700 }}>
                     {cls.homeroomTeacher || 'មិនទាន់ចាត់តាំង'}
                   </span>
                 </div>
@@ -372,29 +488,22 @@ export const ClassManagement = () => {
                   <span className="class-info-label">វេនសិក្សា៖</span>
                   <span className="class-info-val" style={{ fontSize: '12px' }}>{cls.shift}</span>
                 </div>
-
-                <div className="class-info-row" style={{ marginTop: '4px', paddingTop: '8px', borderTop: '1px dashed #eee' }}>
-                  <span className="class-info-label">សិស្សសរុប៖</span>
-                  <span className="class-info-val" style={{ fontSize: '15px', color: '#1976d2' }}>
-                    {currentCount} នាក់ (ស្រី {femaleInClass})
-                  </span>
-                </div>
               </div>
 
               <div className="class-card-footer">
                 <button
                   style={{
-                    border: '1px solid #1976d2',
-                    background: '#e3f2fd',
-                    color: '#1565c0',
-                    padding: '6px 10px',
-                    borderRadius: '6px',
+                    border: `1px solid ${theme.border}`,
+                    background: theme.tint,
+                    color: theme.accent,
+                    padding: '6px 11px',
+                    borderRadius: '8px',
                     fontSize: '12px',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '4px'
+                    gap: '5px'
                   }}
                   onClick={() => handleViewRoster(cls)}
                 >
@@ -404,13 +513,13 @@ export const ClassManagement = () => {
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
                     style={{
-                      border: '1px solid #107c41',
+                      border: '1px solid #bbf7d0',
                       background: '#f0fdf4',
                       color: '#15803d',
-                      padding: '5px 8px',
-                      borderRadius: '6px',
+                      padding: '5px 9px',
+                      borderRadius: '8px',
                       fontSize: '11.5px',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
