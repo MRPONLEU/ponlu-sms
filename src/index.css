@@ -3312,20 +3312,22 @@ button, input, select, textarea, table, th, td {
     justify-content: center;
     position: absolute;
     top: 12px;
-    left: 12px;
+    left: 10px;
     width: 36px;
     height: 36px;
+    padding: 0;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent;
+    border: none;
     color: #ffffff;
     cursor: pointer;
     z-index: 2;
-    transition: background 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.15s ease;
   }
 
   .dashboard-mobile-menu-btn:active {
-    background: rgba(255, 255, 255, 0.24);
+    opacity: 0.7;
+    transform: scale(0.94);
   }
 
   .dashboard-welcome-banner {

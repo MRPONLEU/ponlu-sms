@@ -19,8 +19,7 @@ import {
   Wallet,
   Calendar,
   Bell,
-  Settings,
-  Menu
+  Settings
 } from 'lucide-react';
 
 export const Dashboard = () => {
@@ -194,7 +193,14 @@ export const Dashboard = () => {
           aria-label="បើកម៉ឺនុយ"
           title="បើកម៉ឺនុយ"
         >
-          <Menu size={22} />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="4.5" cy="6.5" r="1.8" />
+            <rect x="8.5" y="4.9" width="10.5" height="3.2" rx="1.6" />
+            <circle cx="4.5" cy="12" r="1.8" />
+            <rect x="8.5" y="10.4" width="9" height="3.2" rx="1.6" />
+            <circle cx="4.5" cy="17.5" r="1.8" />
+            <rect x="8.5" y="15.9" width="12" height="3.2" rx="1.6" />
+          </svg>
         </button>
         <div className="dashboard-welcome-top">
           <div
