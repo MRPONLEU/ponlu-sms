@@ -74,6 +74,7 @@ export const StudentManagement = () => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [viewingStudent, setViewingStudent] = useState(null);
+  const [sameAsPob, setSameAsPob] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -132,6 +133,7 @@ export const StudentManagement = () => {
 
   const handleOpenAdd = () => {
     setEditingStudent(null);
+    setSameAsPob(false);
     setFormData({
       nameKh: '',
       nameEn: '',
@@ -163,6 +165,9 @@ export const StudentManagement = () => {
 
   const handleOpenEdit = (st) => {
     setEditingStudent(st);
+    const stPob = st.pob || st.birthPlace || st.village || 'ភូមិបុស្សធំ';
+    const stAddr = st.address || st.village || 'ភូមិបុស្សធំ';
+    setSameAsPob(Boolean(stPob && stAddr && stPob === stAddr));
     setFormData({
       nameKh: st.nameKh,
       nameEn: st.nameEn || '',
@@ -831,19 +836,45 @@ export const StudentManagement = () => {
                       type="text"
                       className="form-input"
                       value={formData.pob}
-                      onChange={(e) => setFormData({ ...formData, pob: e.target.value })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFormData((prev) => ({
+                          ...prev,
+                          pob: val,
+                          ...(sameAsPob ? { address: val, village: val } : {})
+                        }));
+                      }}
                       placeholder="ភូមិ ឃុំ ស្រុក ខេត្ត"
                     />
                   </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '12px' }}>
-                  <label className="form-label">អាសយដ្ឋានសព្វថ្ងៃ</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
+                    <label className="form-label" style={{ marginBottom: 0 }}>អាសយដ្ឋានសព្វថ្ងៃ</label>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#1d4ed8' }}>
+                      <input
+                        type="checkbox"
+                        checked={sameAsPob}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setSameAsPob(checked);
+                          if (checked) {
+                            setFormData((prev) => ({ ...prev, address: prev.pob, village: prev.pob }));
+                          }
+                        }}
+                      />
+                      <span>យកតាមទីកន្លែងកំណើត</span>
+                    </label>
+                  </div>
                   <input
                     type="text"
                     className="form-input"
                     value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value, village: e.target.value })}
+                    onChange={(e) => {
+                      if (sameAsPob) setSameAsPob(false);
+                      setFormData({ ...formData, address: e.target.value, village: e.target.value });
+                    }}
                     placeholder="ភូមិ ឃុំ ស្រុក ខេត្ត"
                   />
                 </div>
