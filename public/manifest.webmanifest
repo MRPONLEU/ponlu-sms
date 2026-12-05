@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "កម្មវិធីគ្រប់គ្រងសាលារៀនទំនើប | សាលាបឋមសិក្សាបុស្សធំ",
+  "short_name": "សាលាបុស្សធំ SMS",
+  "description": "ប្រព័ន្ធគ្រប់គ្រងសាលារៀនទំនើប សាលាបឋមសិក្សាបុស្សធំ",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#0f295a",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
