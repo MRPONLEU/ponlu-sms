@@ -950,127 +950,6 @@ export const StudentManagement = () => {
                   </div>
                 </div>
 
-                {/* IDPoor Card Section (បណ្ណក្រីក្រ) */}
-                <div
-                  style={{
-                    marginTop: '12px',
-                    padding: '14px',
-                    borderRadius: '10px',
-                    backgroundColor: '#fffbeb',
-                    border: '1px solid #fde68a'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 800, color: '#92400e', marginBottom: '10px' }}>
-                    <CreditCard size={15} />
-                    <span>ព័ត៌មានបណ្ណក្រីក្រ (IDPoor)</span>
-                  </div>
-                  <div className="form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label">កម្រិតបណ្ណក្រីក្រ</label>
-                      <select
-                        className="form-select"
-                        value={formData.idPoorType}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setFormData({ ...formData, idPoorType: val, isPoor: val ? true : formData.isPoor });
-                        }}
-                      >
-                        <option value="">គ្មានបណ្ណក្រីក្រ</option>
-                        <option value="ក្រ១">ក្រ១ (បណ្ណក្រីក្រកម្រិត ១)</option>
-                        <option value="ក្រ២">ក្រ២ (បណ្ណក្រីក្រកម្រិត ២)</option>
-                      </select>
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">ថ្ងៃផុតកំណត់បណ្ណ</label>
-                      <input
-                        type="date"
-                        className="form-input"
-                        value={formData.idPoorExpiry}
-                        onChange={(e) => setFormData({ ...formData, idPoorExpiry: e.target.value })}
-                      />
-                    </div>
-                  </div>
-
-                  <div style={{ marginTop: '6px' }}>
-                    <label className="form-label">រូបភាពបណ្ណ ឬ ឯកសារ PDF</label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <label
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          backgroundColor: '#b45309',
-                          color: '#ffffff',
-                          padding: '7px 12px',
-                          borderRadius: '7px',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <Upload size={14} />
-                        <span>{formData.idPoorFile ? 'ប្តូររូបបណ្ណ / PDF' : 'បញ្ចូលរូបបណ្ណ ឬ PDF'}</span>
-                        <input
-                          type="file"
-                          accept="image/*,.pdf,application/pdf"
-                          style={{ display: 'none' }}
-                          onChange={handleIdPoorFileUpload}
-                        />
-                      </label>
-
-                      {formData.idPoorFile && (
-                        <>
-                          <a
-                            href={formData.idPoorFile}
-                            target="_blank"
-                            rel="noreferrer"
-                            download={formData.idPoorFileName || 'idpoor-card'}
-                            style={{
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              color: '#1d4ed8',
-                              textDecoration: 'underline'
-                            }}
-                          >
-                            {formData.idPoorFileName || 'មើល / ទាញយកឯកសារ'}
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => setFormData((prev) => ({ ...prev, idPoorFile: '', idPoorFileName: '' }))}
-                            style={{
-                              padding: '5px 9px',
-                              borderRadius: '6px',
-                              border: '1px solid #fecaca',
-                              backgroundColor: '#fef2f2',
-                              color: '#dc2626',
-                              fontSize: '11.5px',
-                              fontWeight: 700,
-                              cursor: 'pointer'
-                            }}
-                          >
-                            លុបឯកសារ
-                          </button>
-                        </>
-                      )}
-                    </div>
-
-                    {formData.idPoorFile && formData.idPoorFile.startsWith('data:image/') && (
-                      <div style={{ marginTop: '8px' }}>
-                        <img
-                          src={formData.idPoorFile}
-                          alt="រូបបណ្ណក្រីក្រ"
-                          style={{
-                            maxHeight: '110px',
-                            borderRadius: '8px',
-                            border: '1px solid #fcd34d',
-                            objectFit: 'contain'
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
                 {/* Special Statuses (ក្រីក្រ / កំព្រា / ពិការ) & Notes (ផ្សេងៗ) */}
                 <div
                   style={{
@@ -1089,7 +968,14 @@ export const StudentManagement = () => {
                       <input
                         type="checkbox"
                         checked={Boolean(formData.isPoor)}
-                        onChange={(e) => setFormData({ ...formData, isPoor: e.target.checked })}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormData((prev) => ({
+                            ...prev,
+                            isPoor: checked,
+                            ...(checked ? {} : { idPoorType: '', idPoorExpiry: '', idPoorFile: '', idPoorFileName: '' })
+                          }));
+                        }}
                       />
                       <span>ក្រីក្រ</span>
                     </label>
@@ -1121,6 +1007,126 @@ export const StudentManagement = () => {
                     />
                   </div>
                 </div>
+
+                {/* IDPoor Card Section (បណ្ណក្រីក្រ) — Shown only when ក្រីក្រ is checked */}
+                {formData.isPoor && (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      padding: '14px',
+                      borderRadius: '10px',
+                      backgroundColor: '#fffbeb',
+                      border: '1px solid #fde68a'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 800, color: '#92400e', marginBottom: '10px' }}>
+                      <CreditCard size={15} />
+                      <span>ព័ត៌មានបណ្ណក្រីក្រ (IDPoor)</span>
+                    </div>
+                    <div className="form-grid-2">
+                      <div className="form-group">
+                        <label className="form-label">កម្រិតបណ្ណក្រីក្រ</label>
+                        <select
+                          className="form-select"
+                          value={formData.idPoorType}
+                          onChange={(e) => setFormData({ ...formData, idPoorType: e.target.value })}
+                        >
+                          <option value="">គ្មានបណ្ណក្រីក្រ</option>
+                          <option value="ក្រ១">ក្រ១ (បណ្ណក្រីក្រកម្រិត ១)</option>
+                          <option value="ក្រ២">ក្រ២ (បណ្ណក្រីក្រកម្រិត ២)</option>
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">ថ្ងៃផុតកំណត់បណ្ណ</label>
+                        <input
+                          type="date"
+                          className="form-input"
+                          value={formData.idPoorExpiry}
+                          onChange={(e) => setFormData({ ...formData, idPoorExpiry: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '6px' }}>
+                      <label className="form-label">រូបភាពបណ្ណ ឬ ឯកសារ PDF</label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        <label
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            backgroundColor: '#b45309',
+                            color: '#ffffff',
+                            padding: '7px 12px',
+                            borderRadius: '7px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <Upload size={14} />
+                          <span>{formData.idPoorFile ? 'ប្តូររូបបណ្ណ / PDF' : 'បញ្ចូលរូបបណ្ណ ឬ PDF'}</span>
+                          <input
+                            type="file"
+                            accept="image/*,.pdf,application/pdf"
+                            style={{ display: 'none' }}
+                            onChange={handleIdPoorFileUpload}
+                          />
+                        </label>
+
+                        {formData.idPoorFile && (
+                          <>
+                            <a
+                              href={formData.idPoorFile}
+                              target="_blank"
+                              rel="noreferrer"
+                              download={formData.idPoorFileName || 'idpoor-card'}
+                              style={{
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                color: '#1d4ed8',
+                                textDecoration: 'underline'
+                              }}
+                            >
+                              {formData.idPoorFileName || 'មើល / ទាញយកឯកសារ'}
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => setFormData((prev) => ({ ...prev, idPoorFile: '', idPoorFileName: '' }))}
+                              style={{
+                                padding: '5px 9px',
+                                borderRadius: '6px',
+                                border: '1px solid #fecaca',
+                                backgroundColor: '#fef2f2',
+                                color: '#dc2626',
+                                fontSize: '11.5px',
+                                fontWeight: 700,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              លុបឯកសារ
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {formData.idPoorFile && formData.idPoorFile.startsWith('data:image/') && (
+                        <div style={{ marginTop: '8px' }}>
+                          <img
+                            src={formData.idPoorFile}
+                            alt="រូបបណ្ណក្រីក្រ"
+                            style={{
+                              maxHeight: '110px',
+                              borderRadius: '8px',
+                              border: '1px solid #fcd34d',
+                              objectFit: 'contain'
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="modal-footer">
