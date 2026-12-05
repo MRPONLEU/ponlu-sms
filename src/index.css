@@ -3318,7 +3318,9 @@ button, input, select, textarea, table, th, td {
   }
 
   .dashboard-welcome-banner.is-scrolled {
-    padding: 15px 54px 15px 56px;
+    min-height: 60px;
+    justify-content: center;
+    padding: 13px 54px 13px 56px;
     border-radius: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   }
