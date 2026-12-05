@@ -511,66 +511,8 @@ export const SettingsAndBackup = () => {
                             setFormData(updated);
                             setSchoolInfo(updated);
                           }}
-                          style={{ flex: 1, accentColor: '#dc2626', cursor: 'pointer' }}
+                          style={{ width: '100%', flex: 1, accentColor: '#dc2626', cursor: 'pointer' }}
                         />
-                        <div style={{ display: 'flex', gap: '4px' }}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = { ...formData, stampSize: 92 };
-                              setFormData(updated);
-                              setSchoolInfo(updated);
-                            }}
-                            style={{
-                              padding: '2px 8px',
-                              fontSize: '11px',
-                              borderRadius: '4px',
-                              border: '1px solid #cbd5e1',
-                              backgroundColor: (formData.stampSize || 185) === 92 ? '#e2e8f0' : '#ffffff',
-                              cursor: 'pointer'
-                            }}
-                          >
-                            1x (92px)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = { ...formData, stampSize: 185 };
-                              setFormData(updated);
-                              setSchoolInfo(updated);
-                            }}
-                            style={{
-                              padding: '2px 8px',
-                              fontSize: '11px',
-                              borderRadius: '4px',
-                              border: '1px solid #0284c7',
-                              backgroundColor: (formData.stampSize || 185) === 185 ? '#e0f2fe' : '#ffffff',
-                              color: '#0284c7',
-                              fontWeight: (formData.stampSize || 185) === 185 ? 700 : 400,
-                              cursor: 'pointer'
-                            }}
-                          >
-                            2x ធំ២ដង (185px)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = { ...formData, stampSize: 230 };
-                              setFormData(updated);
-                              setSchoolInfo(updated);
-                            }}
-                            style={{
-                              padding: '2px 8px',
-                              fontSize: '11px',
-                              borderRadius: '4px',
-                              border: '1px solid #cbd5e1',
-                              backgroundColor: (formData.stampSize || 185) === 230 ? '#e2e8f0' : '#ffffff',
-                              cursor: 'pointer'
-                            }}
-                          >
-                            2.5x (230px)
-                          </button>
-                        </div>
                       </div>
                     </div>
                   </div>
