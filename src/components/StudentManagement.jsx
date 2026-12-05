@@ -25,6 +25,8 @@ import {
   CreditCard
 } from 'lucide-react';
 import { StudentImportModal } from './StudentImportModal';
+import { ModernProfileModal } from './ModernProfileModal';
+import { getStudentCardTheme } from '../data/cardThemes';
 
 const compressImageToDataUrl = (file, maxDim = 400, quality = 0.82) =>
   new Promise((resolve, reject) => {
@@ -555,53 +557,80 @@ export const StudentManagement = () => {
       </div>
       </div>
 
-      {/* Mobile Roster List (Circle Avatar + Name + 3-dots Menu Button) */}
-      <div className="mobile-roster-list no-print">
+      {/* Mobile Contacts-Style List */}
+      <div className="mobile-roster-list contacts-style no-print">
         {filteredStudents.length === 0 ? (
           <div className="mobile-roster-empty">
             មិនមានទិន្នន័យសិស្សស្របតាមការស្វែងរកទេ
           </div>
         ) : (
-          filteredStudents.map((st) => (
-            <div
-              key={st.id}
-              className="mobile-roster-card"
-              onClick={() => setViewingStudent(st)}
-            >
-              {/* Circle Avatar (អក្សរតំណាង ឬ រូបថតនៅក្នុងរង្វង់) */}
+          filteredStudents.map((st) => {
+            const theme = getStudentCardTheme(st);
+            const hasSpecialStatus = Boolean(st.idPoorType || st.isPoor || st.isOrphan || st.isDisability);
+            return (
               <div
-                className="mobile-roster-avatar"
-                style={{ backgroundColor: st.gender === 'ស្រី' ? '#ec4899' : '#3b82f6' }}
+                key={st.id}
+                className="mobile-roster-card"
+                onClick={() => setViewingStudent(st)}
               >
-                {st.photo ? (
-                  <img src={st.photo} alt={st.nameKh} className="avatar-img-circle" />
-                ) : (
-                  <span>{st.nameKh.charAt(0)}</span>
-                )}
-              </div>
+                <div
+                  className="mobile-roster-avatar"
+                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                >
+                  {st.photo ? (
+                    <img src={st.photo} alt={st.nameKh} className="avatar-img-circle" />
+                  ) : (
+                    <span>{st.nameKh.charAt(0)}</span>
+                  )}
+                </div>
 
-              {/* Name (ឈ្មោះ) */}
-              <div className="mobile-roster-info">
-                <span className="mobile-roster-name-kh">{st.nameKh}</span>
-                <span className="mobile-roster-name-sub">
-                  {st.nameEn || 'Student'} • {st.className} ({st.gender})
-                </span>
-              </div>
+                <div className="mobile-roster-info">
+                  <span className="mobile-roster-name-kh" style={{ color: theme.accent }}>
+                    {st.nameKh}
+                  </span>
+                  <div className="mobile-contact-badges">
+                    <span
+                      className="mobile-contact-pill"
+                      style={{ background: theme.tint, color: theme.accent, border: `1px solid ${theme.border}` }}
+                    >
+                      {st.className}
+                    </span>
+                    <span
+                      className="mobile-contact-pill"
+                      style={{
+                        background: st.gender === 'ស្រី' ? '#fdf2f8' : '#ecfdf5',
+                        color: st.gender === 'ស្រី' ? '#be185d' : '#047857'
+                      }}
+                    >
+                      {st.gender}
+                    </span>
+                    {hasSpecialStatus && (
+                      <span
+                        className="mobile-contact-pill"
+                        style={{ background: '#fffbeb', color: '#b45309' }}
+                      >
+                        {st.idPoorType || (st.isPoor ? 'ក្រីក្រ' : st.isOrphan ? 'កំព្រា' : 'ពិការ')}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-              {/* 3-dots button (សញ្ញាចំណុច ៣ នៅខាងចុងខាងស្ដាំ) */}
-              <button
-                className="mobile-roster-dots-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewingStudent(st);
-                }}
-                aria-label="បង្ហាញព័ត៌មានផ្សេងៗ"
-                title="បង្ហាញព័ត៌មានផ្សេងៗ"
-              >
-                <MoreVertical size={20} />
-              </button>
-            </div>
-          ))
+                <button
+                  type="button"
+                  className="mobile-contact-action-circle"
+                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setViewingStudent(st);
+                  }}
+                  aria-label="បង្ហាញព័ត៌មានសិស្ស"
+                  title="បង្ហាញព័ត៌មានសិស្ស"
+                >
+                  <Eye size={16} />
+                </button>
+              </div>
+            );
+          })
         )}
       </div>
 
@@ -1147,192 +1176,107 @@ export const StudentManagement = () => {
       )}
 
       {/* View Student Profile Modal */}
-      {viewingStudent && (
-        <div className="modal-overlay" onClick={() => setViewingStudent(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title">
-                <GraduationCap size={20} color="var(--primary-red, #82101e)" />
-                <span>ជីវប្រវត្តិសង្ខេប</span>
-              </div>
-              <button type="button" className="btn-close-modal" onClick={() => setViewingStudent(null)}>
-                <X size={18} />
-              </button>
-            </div>
+      {viewingStudent && (() => {
+        const studentTheme = getStudentCardTheme(viewingStudent);
+        const statusSummary = [
+          (viewingStudent.idPoorType || viewingStudent.isPoor) ? (viewingStudent.idPoorType || 'ក្រីក្រ') : null,
+          viewingStudent.isOrphan ? 'កំព្រា' : null,
+          viewingStudent.isDisability ? 'ពិការ' : null
+        ].filter(Boolean).join(' • ') || 'ធម្មតា';
 
-            <div className="modal-body">
-              {/* 3:3 Student Photo Card with Curved Bottom-Left Cutout */}
-              <div
-                style={{
-                  width: '100%',
-                  maxWidth: '380px',
-                  aspectRatio: '1 / 1',
-                  margin: '0 auto 2px',
-                  borderRadius: '20px',
-                  overflow: 'hidden',
-                  position: 'relative',
-                  background: viewingStudent.photo
-                    ? '#475569'
-                    : (viewingStudent.gender === 'ស្រី'
-                      ? 'linear-gradient(135deg, #f472b6 0%, #db2777 100%)'
-                      : 'linear-gradient(135deg, #64748b 0%, #334155 100%)'),
-                  flexShrink: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ffffff'
-                }}
-              >
-                {viewingStudent.photo ? (
-                  <img
-                    src={viewingStudent.photo}
-                    alt={viewingStudent.nameKh}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: '72px',
-                      height: '72px',
-                      borderRadius: '50%',
-                      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '32px',
-                      fontWeight: 800
-                    }}
-                  >
-                    {viewingStudent.nameKh.charAt(0)}
-                  </div>
-                )}
-                <svg
-                  viewBox="0 0 300 72"
-                  preserveAspectRatio="none"
-                  style={{
-                    position: 'absolute',
-                    bottom: '-1px',
-                    left: '-1px',
-                    width: 'calc(100% + 2px)',
-                    height: '58px',
-                    pointerEvents: 'none',
-                    zIndex: 1
-                  }}
-                >
-                  <path
-                    d="M 0 22 L 58 22 C 95 22, 112 72, 165 72 L 0 72 Z"
-                    fill="#ffffff"
-                  />
-                </svg>
-              </div>
-
-              <div style={{ paddingBottom: '12px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                <div>
-                  <h3 style={{ fontSize: '19px', fontWeight: 800 }}>{viewingStudent.nameKh}</h3>
-                  <div style={{ fontSize: '13px', color: '#666' }}>{viewingStudent.nameEn} • ភេទ៖ {viewingStudent.gender}</div>
-                  <div style={{ fontSize: '13px', color: 'var(--primary-red, #82101e)', fontWeight: 700, marginTop: '2px' }}>
-                    {viewingStudent.className}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                  <button
-                    type="button"
-                    className="btn-close-modal"
-                    title="កែប្រែព័ត៌មាន"
-                    style={{ color: '#1d4ed8' }}
-                    onClick={() => {
-                      const target = viewingStudent;
-                      setViewingStudent(null);
-                      handleOpenEdit(target);
-                    }}
-                  >
-                    <Edit2 size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-close-modal"
-                    title="លុប"
-                    style={{ color: '#dc2626' }}
-                    onClick={() => {
-                      const target = viewingStudent;
-                      setViewingStudent(null);
-                      if (window.confirm(`តើលោកនាយកពិតជាចង់លុបសិស្ស "${target.nameKh}" មែនទេ?`)) {
-                        deleteStudent(target.id);
-                      }
-                    }}
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', paddingTop: '10px' }}>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>អត្តលេខសិស្ស</span>
-                  <div style={{ fontWeight: 700, fontFamily: 'monospace', color: '#1976d2' }}>{viewingStudent.id}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ថ្ងៃខែឆ្នាំកំណើត / អាយុ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.dob} ({getAgeDisplay(viewingStudent.dob)})</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ទីកន្លែងកំណើត</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.pob || viewingStudent.birthPlace || viewingStudent.village || 'ភូមិបុស្សធំ'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>អាសយដ្ឋានសព្វថ្ងៃ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.address || viewingStudent.village || 'ភូមិបុស្សធំ'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ឪពុក និងមុខរបរ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.fatherName || '-'} ({viewingStudent.fatherJob || 'កសិករ'})</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ម្តាយ និងមុខរបរ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.motherName || '-'} ({viewingStudent.motherJob || 'មេផ្ទះ'})</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>លេខទូរស័ព្ទអាណាព្យាបាល</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.guardianPhone || '-'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ស្ថានភាព (ក្រីក្រ / កំព្រា / ពិការ)</span>
-                  <div style={{ fontWeight: 700 }}>
-                    {[
-                      (viewingStudent.idPoorType || viewingStudent.isPoor) ? (viewingStudent.idPoorType || 'ក្រីក្រ') : null,
-                      viewingStudent.isOrphan ? 'កំព្រា' : null,
-                      viewingStudent.isDisability ? 'ពិការ' : null
-                    ].filter(Boolean).join(' • ') || 'ធម្មតា'}
-                  </div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ផ្សេងៗ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStudent.note || '-'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>បណ្ណក្រីក្រ (IDPoor)</span>
-                  <div style={{ fontWeight: 700, color: viewingStudent.idPoorType ? '#b45309' : '#64748b' }}>
-                    {viewingStudent.idPoorType
-                      ? `${viewingStudent.idPoorType}${viewingStudent.idPoorExpiry ? ` • ផុតកំណត់ ${viewingStudent.idPoorExpiry}` : ''}`
-                      : 'គ្មាន'}
-                  </div>
-                  {viewingStudent.idPoorFile && (
+        return (
+          <ModernProfileModal
+            isOpen={!!viewingStudent}
+            onClose={() => setViewingStudent(null)}
+            theme={studentTheme}
+            headerIcon={<GraduationCap size={14} />}
+            headerLabel="ជីវប្រវត្តិសង្ខេប"
+            photo={viewingStudent.photo}
+            nameKh={viewingStudent.nameKh}
+            subtitle={`${viewingStudent.nameEn ? `${viewingStudent.nameEn} • ` : ''}ភេទ៖ ${viewingStudent.gender}`}
+            badges={[
+              { text: viewingStudent.className },
+              { text: viewingStudent.id, mono: true }
+            ]}
+            rows={[
+              { label: 'អត្តលេខសិស្ស៖', value: viewingStudent.id, accent: true, mono: true },
+              {
+                label: 'ថ្ងៃខែឆ្នាំកំណើត / អាយុ៖',
+                value: `${viewingStudent.dob} (${getAgeDisplay(viewingStudent.dob)})`
+              },
+              {
+                label: 'ទីកន្លែងកំណើត៖',
+                value: viewingStudent.pob || viewingStudent.birthPlace || viewingStudent.village || 'ភូមិបុស្សធំ'
+              },
+              {
+                label: 'អាសយដ្ឋានសព្វថ្ងៃ៖',
+                value: viewingStudent.address || viewingStudent.village || 'ភូមិបុស្សធំ'
+              },
+              {
+                label: 'ឪពុក និងមុខរបរ៖',
+                value: `${viewingStudent.fatherName || '-'} (${viewingStudent.fatherJob || 'កសិករ'})`
+              },
+              {
+                label: 'ម្តាយ និងមុខរបរ៖',
+                value: `${viewingStudent.motherName || '-'} (${viewingStudent.motherJob || 'មេផ្ទះ'})`
+              },
+              {
+                label: 'លេខទូរស័ព្ទអាណាព្យាបាល៖',
+                render: () =>
+                  viewingStudent.guardianPhone ? (
                     <a
-                      href={viewingStudent.idPoorFile}
-                      target="_blank"
-                      rel="noreferrer"
-                      download={viewingStudent.idPoorFileName || 'idpoor-card'}
-                      style={{ fontSize: '12px', color: '#1d4ed8', fontWeight: 700, textDecoration: 'underline' }}
+                      href={`tel:${viewingStudent.guardianPhone}`}
+                      style={{ color: studentTheme.accent, textDecoration: 'none', fontWeight: 700 }}
                     >
-                      មើល / ទាញយកបណ្ណ
+                      {viewingStudent.guardianPhone}
                     </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+                  ) : (
+                    '-'
+                  )
+              },
+              { label: 'ស្ថានភាព (ក្រីក្រ / កំព្រា / ពិការ)៖', value: statusSummary },
+              { label: 'ផ្សេងៗ៖', value: viewingStudent.note || '-' },
+              {
+                label: 'បណ្ណក្រីក្រ (IDPoor)៖',
+                render: () => (
+                  <div>
+                    <span style={{ color: viewingStudent.idPoorType ? '#b45309' : '#64748b', fontWeight: 700 }}>
+                      {viewingStudent.idPoorType
+                        ? `${viewingStudent.idPoorType}${viewingStudent.idPoorExpiry ? ` • ផុតកំណត់ ${viewingStudent.idPoorExpiry}` : ''}`
+                        : 'គ្មាន'}
+                    </span>
+                    {viewingStudent.idPoorFile && (
+                      <div>
+                        <a
+                          href={viewingStudent.idPoorFile}
+                          target="_blank"
+                          rel="noreferrer"
+                          download={viewingStudent.idPoorFileName || 'idpoor-card'}
+                          style={{ fontSize: '12px', color: studentTheme.accent, fontWeight: 700, textDecoration: 'underline' }}
+                        >
+                          មើល / ទាញយកបណ្ណ
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )
+              }
+            ]}
+            onEdit={() => {
+              const target = viewingStudent;
+              setViewingStudent(null);
+              handleOpenEdit(target);
+            }}
+            onDelete={() => {
+              const target = viewingStudent;
+              setViewingStudent(null);
+              if (window.confirm(`តើលោកនាយកពិតជាចង់លុបសិស្ស "${target.nameKh}" មែនទេ?`)) {
+                deleteStudent(target.id);
+              }
+            }}
+          />
+        );
+      })()}
 
       {/* Student Import from Excel Modal */}
       <StudentImportModal

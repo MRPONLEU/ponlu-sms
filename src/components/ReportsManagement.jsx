@@ -11768,7 +11768,7 @@ export const ReportsManagement = () => {
                         ភេទ៖ <strong style={{ fontWeight: 700 }}>{st?.gender || ''}</strong>
                       </div>
                       <div>
-                        ថ្នាក់ទី៖ <strong style={{ fontWeight: 700 }}>{formatGradeLabel(studentClass?.name || st?.className || '')}</strong>
+                        ថ្នាក់ទី៖ <strong style={{ fontWeight: 700 }}>{formatHonorsClassHeader(studentClass?.name || st?.className || '')}</strong>
                       </div>
                     </div>
 

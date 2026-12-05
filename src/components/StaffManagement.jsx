@@ -26,6 +26,8 @@ import {
   Upload
 } from 'lucide-react';
 import { fetchTelegramRecentChats } from '../utils/telegramNotifier';
+import { ModernProfileModal, CardFloralWatermark } from './ModernProfileModal';
+import { getStaffCardTheme } from '../data/cardThemes';
 
 const compressImageToDataUrl = (file, maxDim = 400, quality = 0.82, asPng = false) =>
   new Promise((resolve, reject) => {
@@ -525,120 +527,255 @@ export const StaffManagement = () => {
           </div>
 
           {/* Mobile Roster List (Circle Avatar + Name + 3-dots Menu Button) */}
-          <div className="mobile-roster-list no-print">
+          {/* Mobile Contacts-Style List */}
+          <div className="mobile-roster-list contacts-style no-print">
             {filteredStaff.length === 0 ? (
               <div className="mobile-roster-empty">
                 មិនមានទិន្នន័យបុគ្គលិកស្របតាមការស្វែងរកទេ
               </div>
             ) : (
-              filteredStaff.map((staff) => (
-                <div
-                  key={staff.id}
-                  className="mobile-roster-card"
-                  onClick={() => setActiveMobileStaff(staff)}
-                >
-                  {/* Circle Avatar (អក្សរតំណាង ឬ រូបថតនៅក្នុងរង្វង់) */}
+              filteredStaff.map((staff, idx) => {
+                const theme = getStaffCardTheme(staff, idx);
+                const isActive = staff.status === 'active';
+                return (
                   <div
-                    className="mobile-roster-avatar"
-                    style={{ backgroundColor: staff.avatarColor || 'var(--primary-red)' }}
+                    key={staff.id}
+                    className="mobile-roster-card"
+                    onClick={() => setActiveMobileStaff(staff)}
                   >
-                    {staff.photo ? (
-                      <img src={staff.photo} alt={staff.nameKh} className="avatar-img-circle" />
-                    ) : (
-                      <span>{staff.nameKh.charAt(0)}</span>
-                    )}
-                  </div>
+                    <div
+                      className="mobile-roster-avatar"
+                      style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                    >
+                      {staff.photo ? (
+                        <img src={staff.photo} alt={staff.nameKh} className="avatar-img-circle" />
+                      ) : (
+                        <span>{staff.nameKh.charAt(0)}</span>
+                      )}
+                    </div>
 
-                  {/* Name (ឈ្មោះ) */}
-                  <div className="mobile-roster-info">
-                    <span className="mobile-roster-name-kh">{staff.nameKh}</span>
-                    <span className="mobile-roster-name-sub">
-                      {staff.nameEn || staff.position} • {staff.position}
-                    </span>
-                  </div>
+                    <div className="mobile-roster-info">
+                      <span className="mobile-roster-name-kh" style={{ color: theme.accent }}>
+                        {staff.nameKh}
+                      </span>
+                      <div className="mobile-contact-badges">
+                        <span
+                          className="mobile-contact-pill"
+                          style={{ background: theme.tint, color: theme.accent, border: `1px solid ${theme.border}` }}
+                        >
+                          {staff.position}
+                        </span>
+                        {staff.assignedClass && staff.assignedClass !== '-' && (
+                          <span
+                            className="mobile-contact-pill"
+                            style={{ background: '#ecfdf5', color: '#047857' }}
+                          >
+                            {staff.assignedClass}
+                          </span>
+                        )}
+                        {!isActive && (
+                          <span
+                            className="mobile-contact-pill"
+                            style={{ background: '#fef2f2', color: '#dc2626' }}
+                          >
+                            ឈប់បម្រើការងារ
+                          </span>
+                        )}
+                      </div>
+                    </div>
 
-                  {/* 3-dots button (សញ្ញាចំណុច ៣ នៅខាងចុងខាងស្ដាំ) */}
-                  <button
-                    className="mobile-roster-dots-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveMobileStaff(staff);
-                    }}
-                    aria-label="បង្ហាញព័ត៌មានផ្សេងៗ"
-                    title="បង្ហាញព័ត៌មានផ្សេងៗ"
-                  >
-                    <MoreVertical size={20} />
-                  </button>
-                </div>
-              ))
+                    <button
+                      type="button"
+                      className="mobile-contact-action-circle"
+                      style={{
+                        background: isActive
+                          ? `linear-gradient(135deg, ${theme.from}, ${theme.to})`
+                          : '#ef4444'
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveMobileStaff(staff);
+                      }}
+                      aria-label="បង្ហាញព័ត៌មានបុគ្គលិក"
+                      title="បង្ហាញព័ត៌មានបុគ្គលិក"
+                    >
+                      <Eye size={16} />
+                    </button>
+                  </div>
+                );
+              })
             )}
           </div>
         </>
       ) : (
         /* Grid View */
         <div className="cards-grid">
-          {filteredStaff.map((staff) => (
-            <div key={staff.id} className="class-card">
-              <div className="class-card-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {filteredStaff.map((staff, idx) => {
+            const theme = getStaffCardTheme(staff, idx);
+            return (
+              <div
+                key={staff.id}
+                className="class-card modern-class-card"
+                style={{ boxShadow: `0 12px 26px -8px ${theme.shadow}` }}
+              >
+                <div
+                  className="modern-class-hero"
+                  style={{
+                    background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`
+                  }}
+                >
+                  <CardFloralWatermark />
+
+                  <div className="modern-class-hero-top">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          width: '46px',
+                          height: '46px',
+                          borderRadius: '14px',
+                          border: '2px solid rgba(255, 255, 255, 0.45)',
+                          background: 'rgba(255, 255, 255, 0.22)',
+                          color: '#ffffff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '18px',
+                          fontWeight: 800,
+                          overflow: 'hidden',
+                          flexShrink: 0
+                        }}
+                      >
+                        {staff.photo ? (
+                          <img
+                            src={staff.photo}
+                            alt={staff.nameKh}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
+                          />
+                        ) : (
+                          staff.nameKh.charAt(0)
+                        )}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <h3 className="modern-class-title" style={{ fontSize: '16.5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {staff.nameKh}
+                        </h3>
+                        <div className="modern-class-meta">
+                          <span>{staff.nameEn || 'Staff'}</span>
+                          <span>•</span>
+                          <span>{staff.gender}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="modern-class-play-btn"
+                      onClick={() => setViewingStaff(staff)}
+                      title={`មើលព័ត៌មាន ${staff.nameKh}`}
+                      aria-label={`មើលព័ត៌មាន ${staff.nameKh}`}
+                    >
+                      <Eye size={14} />
+                    </button>
+                  </div>
+
                   <div
-                    className="avatar-person"
-                    style={{ backgroundColor: staff.avatarColor || '#cfd8dc', color: '#fff' }}
-                  >
-                    {staff.nameKh.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 style={{ fontSize: '15px', fontWeight: 700 }}>{staff.nameKh}</h4>
-                    <span style={{ fontSize: '11.5px', color: '#666' }}>{staff.nameEn}</span>
-                  </div>
-                </div>
-                <span className={`status-pill ${staff.status === 'active' ? 'active' : 'inactive'}`}>
-                  <span className="status-dot"></span>
-                </span>
-              </div>
-
-              <div className="class-card-body">
-                <div className="class-info-row">
-                  <span className="class-info-label">លេខកូដ៖</span>
-                  <span className="class-info-val" style={{ fontFamily: 'monospace' }}>{staff.id}</span>
-                </div>
-                <div className="class-info-row">
-                  <span className="class-info-label">មុខតំណែង៖</span>
-                  <span className="class-info-val">{staff.position}</span>
-                </div>
-                <div className="class-info-row">
-                  <span className="class-info-label">ថ្នាក់ទទួលខុសត្រូវ៖</span>
-                  <span className="class-info-val">{staff.assignedClass}</span>
-                </div>
-                <div className="class-info-row">
-                  <span className="class-info-label">ទូរស័ព្ទ៖</span>
-                  <span className="class-info-val">{staff.phone}</span>
-                </div>
-              </div>
-
-              <div className="class-card-footer">
-                <span style={{ fontSize: '12px', color: '#777' }}>{staff.education}</span>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <button className="btn-icon-view" onClick={() => setViewingStaff(staff)}>
-                    <Eye size={14} />
-                  </button>
-                  <button className="btn-icon-edit" onClick={() => handleOpenEdit(staff)}>
-                    <Edit2 size={14} />
-                  </button>
-                  <button
-                    className="btn-icon-delete"
-                    onClick={() => {
-                      if (window.confirm(`តើលោកនាយកពិតជាចង់លុប "${staff.nameKh}" មែនទេ?`)) {
-                        deleteStaff(staff.id);
-                      }
+                    style={{
+                      position: 'relative',
+                      zIndex: 1,
+                      marginTop: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px'
                     }}
                   >
-                    <Trash2 size={14} />
+                    <span
+                      style={{
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        padding: '3px 10px',
+                        borderRadius: '999px',
+                        background: 'rgba(255, 255, 255, 0.22)',
+                        color: '#ffffff'
+                      }}
+                    >
+                      {staff.position}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        color: 'rgba(255, 255, 255, 0.92)'
+                      }}
+                    >
+                      {staff.status === 'active' ? '● កំពុងបម្រើការងារ' : '○ ឈប់បម្រើការងារ'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="class-card-body">
+                  <div className="class-info-row">
+                    <span className="class-info-label">លេខកូដ៖</span>
+                    <span className="class-info-val" style={{ fontFamily: 'monospace', color: theme.accent }}>
+                      {staff.id}
+                    </span>
+                  </div>
+                  <div className="class-info-row">
+                    <span className="class-info-label">ថ្នាក់ទទួលបន្ទុក៖</span>
+                    <span className="class-info-val" style={{ color: theme.accent, fontWeight: 700 }}>
+                      {staff.assignedClass || '-'}
+                    </span>
+                  </div>
+                  <div className="class-info-row">
+                    <span className="class-info-label">ទូរស័ព្ទ៖</span>
+                    <span className="class-info-val">{staff.phone || '-'}</span>
+                  </div>
+                  <div className="class-info-row">
+                    <span className="class-info-label">កម្រិតវប្បធម៌៖</span>
+                    <span className="class-info-val">{staff.education || 'គរុកោសល្យបឋម'}</span>
+                  </div>
+                </div>
+
+                <div className="class-card-footer">
+                  <button
+                    type="button"
+                    style={{
+                      border: `1px solid ${theme.border}`,
+                      background: theme.tint,
+                      color: theme.accent,
+                      padding: '6px 11px',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px'
+                    }}
+                    onClick={() => setViewingStaff(staff)}
+                  >
+                    <Eye size={14} /> មើលព័ត៌មាន
                   </button>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button className="btn-icon-edit" onClick={() => handleOpenEdit(staff)} title="កែប្រែព័ត៌មាន">
+                      <Edit2 size={14} />
+                    </button>
+                    <button
+                      className="btn-icon-delete"
+                      title="លុប"
+                      onClick={() => {
+                        if (window.confirm(`តើលោកនាយកពិតជាចង់លុប "${staff.nameKh}" មែនទេ?`)) {
+                          deleteStaff(staff.id);
+                        }
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -1083,244 +1220,113 @@ export const StaffManagement = () => {
         </div>
       )}
 
-      {/* View Staff Details Modal */}
-      {viewingStaff && (
-        <div className="modal-overlay" onClick={() => setViewingStaff(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title">
-                <UserCheck size={20} color="var(--primary-red, #82101e)" />
-                <span>ព័ត៌មានលម្អិតបុគ្គលិក</span>
-              </div>
-              <button className="btn-close-modal" onClick={() => setViewingStaff(null)}>
-                <X size={18} />
-              </button>
-            </div>
+      {/* View Staff Details Modal (Desktop & Mobile) */}
+      {(viewingStaff || activeMobileStaff) && (() => {
+        const currentStaff = viewingStaff || activeMobileStaff;
+        const closeStaffModal = () => {
+          setViewingStaff(null);
+          setActiveMobileStaff(null);
+        };
+        const staffIndex = staffList.findIndex((s) => s.id === currentStaff.id);
+        const staffTheme = getStaffCardTheme(currentStaff, staffIndex >= 0 ? staffIndex : null);
 
-            <div className="modal-body">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', paddingBottom: '16px', borderBottom: '1px solid #eee' }}>
-                <div
-                  className="avatar-person"
-                  style={{ width: '60px', height: '60px', fontSize: '24px', backgroundColor: viewingStaff.avatarColor || '#cfd8dc', color: '#fff', overflow: 'hidden' }}
-                >
-                  {viewingStaff.photo ? (
-                    <img src={viewingStaff.photo} alt={viewingStaff.nameKh} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        return (
+          <ModernProfileModal
+            isOpen={!!currentStaff}
+            onClose={closeStaffModal}
+            theme={staffTheme}
+            headerIcon={<UserCheck size={14} />}
+            headerLabel="ព័ត៌មានលម្អិតបុគ្គលិក"
+            photo={currentStaff.photo}
+            nameKh={currentStaff.nameKh}
+            subtitle={`${currentStaff.nameEn ? `${currentStaff.nameEn} • ` : ''}ភេទ៖ ${currentStaff.gender}`}
+            badges={[
+              { text: currentStaff.position },
+              { text: currentStaff.status === 'active' ? 'កំពុងបម្រើការងារ' : 'ឈប់បម្រើការងារ' }
+            ]}
+            rows={[
+              { label: 'លេខកូដបុគ្គលិក៖', value: currentStaff.id, accent: true, mono: true },
+              { label: 'មុខតំណែង៖', value: currentStaff.position, accent: true },
+              {
+                label: 'លេខទូរស័ព្ទ៖',
+                render: () =>
+                  currentStaff.phone ? (
+                    <a
+                      href={`tel:${currentStaff.phone}`}
+                      style={{ color: staffTheme.accent, textDecoration: 'none', fontWeight: 700 }}
+                    >
+                      {currentStaff.phone}
+                    </a>
                   ) : (
-                    viewingStaff.nameKh.charAt(0)
-                  )}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800 }}>{viewingStaff.nameKh}</h3>
-                  <div style={{ fontSize: '13px', color: '#666' }}>{viewingStaff.nameEn} • ភេទ៖ {viewingStaff.gender}</div>
-                  <span className={`status-pill ${viewingStaff.status === 'active' ? 'active' : 'inactive'}`} style={{ marginTop: '6px' }}>
-                    <span className="status-dot"></span>
-                    <span>{viewingStaff.status === 'active' ? 'កំពុងបម្រើការងារ' : 'ឈប់បម្រើការងារ'}</span>
-                  </span>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', paddingTop: '10px' }}>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>លេខកូដបុគ្គលិក</span>
-                  <div style={{ fontWeight: 700, fontFamily: 'monospace' }}>{viewingStaff.id}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>មុខតំណែង</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStaff.position}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>លេខទូរស័ព្ទ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStaff.phone}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ថ្នាក់ទទួលបន្ទុក</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStaff.assignedClass || '-'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>កម្រិតវប្បធម៌/គរុកោសល្យ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStaff.education || 'គរុកោសល្យបឋម'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>កាលបរិច្ឆេទចូលបម្រើការងារ</span>
-                  <div style={{ fontWeight: 700 }}>{viewingStaff.joinDate || '2020-01-01'}</div>
-                </div>
-                {viewingStaff.signature && (
-                  <div style={{ gridColumn: 'span 2' }}>
-                    <span style={{ fontSize: '12px', color: '#777' }}>ហត្ថលេខា</span>
-                    <div style={{ marginTop: '4px', padding: '6px', borderRadius: '6px', border: '1px solid #e2e8f0', display: 'inline-block', backgroundColor: '#fff' }}>
-                      <img src={viewingStaff.signature} alt="ហត្ថលេខា" style={{ maxHeight: '60px', objectFit: 'contain' }} />
-                    </div>
-                  </div>
-                )}
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ឈ្មោះគណនី (User)</span>
-                  <div style={{ fontWeight: 700, fontFamily: 'monospace' }}>{viewingStaff.username || '-'}</div>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#777' }}>ពាក្យសម្ងាត់ (Password)</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontFamily: 'monospace' }}>
-                    <span>{viewingStaff.password ? (showViewPassword ? viewingStaff.password : '••••••••') : '-'}</span>
-                    {viewingStaff.password && (
+                    '-'
+                  )
+              },
+              { label: 'ថ្នាក់ទទួលបន្ទុក៖', value: currentStaff.assignedClass || '-' },
+              { label: 'កម្រិតវប្បធម៌/គរុកោសល្យ៖', value: currentStaff.education || 'គរុកោសល្យបឋម' },
+              { label: 'កាលបរិច្ឆេទចូលបម្រើការងារ៖', value: currentStaff.joinDate || '2020-01-01' },
+              { label: 'ឈ្មោះគណនី (User)៖', value: currentStaff.username || '-', mono: true },
+              {
+                label: 'ពាក្យសម្ងាត់ (Password)៖',
+                render: () => (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontFamily: 'monospace' }}>
+                    <span>{currentStaff.password ? (showViewPassword ? currentStaff.password : '••••••••') : '-'}</span>
+                    {currentStaff.password && (
                       <button
                         type="button"
                         onClick={() => setShowViewPassword((prev) => !prev)}
-                        style={{ background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center' }}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#64748b',
+                          cursor: 'pointer',
+                          padding: '2px',
+                          display: 'inline-flex',
+                          alignItems: 'center'
+                        }}
                         title={showViewPassword ? 'លាក់ពាក្យសម្ងាត់' : 'បង្ហាញពាក្យសម្ងាត់'}
                       >
                         {showViewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                       </button>
                     )}
+                  </span>
+                )
+              }
+            ]}
+            extraSection={
+              currentStaff.signature ? (
+                <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed #eef2f6' }}>
+                  <span className="class-info-label" style={{ fontSize: '12.5px', display: 'block', marginBottom: '6px' }}>
+                    ហត្ថលេខា៖
+                  </span>
+                  <div
+                    style={{
+                      padding: '8px 12px',
+                      borderRadius: '10px',
+                      border: `1px solid ${staffTheme.border}`,
+                      display: 'inline-block',
+                      backgroundColor: staffTheme.tint
+                    }}
+                  >
+                    <img src={currentStaff.signature} alt="ហត្ថលេខា" style={{ maxHeight: '58px', objectFit: 'contain' }} />
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button
-                className="btn-secondary"
-                onClick={() => {
-                  const staffToEdit = viewingStaff;
-                  setViewingStaff(null);
-                  handleOpenEdit(staffToEdit);
-                }}
-              >
-                កែប្រែព័ត៌មាន
-              </button>
-              <button className="btn-primary" onClick={() => setViewingStaff(null)}>
-                បិទផ្ទាំង
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* Mobile Staff Details Sheet Modal (Toggled by 3-dots button) */}
-      {activeMobileStaff && (
-        <div className="modal-overlay no-print" onClick={() => setActiveMobileStaff(null)}>
-          <div className="mobile-sheet-content" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-sheet-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div
-                  className="mobile-roster-avatar-lg"
-                  style={{ backgroundColor: activeMobileStaff.avatarColor || 'var(--primary-red)' }}
-                >
-                  {activeMobileStaff.photo ? (
-                    <img src={activeMobileStaff.photo} alt={activeMobileStaff.nameKh} className="avatar-img-circle" />
-                  ) : (
-                    <span>{activeMobileStaff.nameKh.charAt(0)}</span>
-                  )}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#1e293b' }}>
-                    {activeMobileStaff.nameKh}
-                  </h3>
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>
-                    {activeMobileStaff.nameEn || 'Staff Member'} • {activeMobileStaff.position}
-                  </span>
-                </div>
-              </div>
-              <button className="btn-close-modal" onClick={() => setActiveMobileStaff(null)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="mobile-sheet-body">
-              <div className="mobile-detail-grid">
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">លេខកូដបុគ្គលិក</span>
-                  <span className="mobile-detail-val" style={{ fontFamily: 'monospace' }}>
-                    {activeMobileStaff.id}
-                  </span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ភេទ</span>
-                  <span className="mobile-detail-val">{activeMobileStaff.gender}</span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">មុខតំណែង</span>
-                  <span className="mobile-detail-val" style={{ fontWeight: 700, color: 'var(--primary-red)' }}>
-                    {activeMobileStaff.position}
-                  </span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ថ្នាក់ទទួលបន្ទុក</span>
-                  <span className="mobile-detail-val">{activeMobileStaff.assignedClass || '-'}</span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">លេខទូរស័ព្ទ</span>
-                  <a
-                    href={`tel:${activeMobileStaff.phone}`}
-                    className="mobile-phone-link"
-                  >
-                    <Phone size={14} />
-                    <span>{activeMobileStaff.phone}</span>
-                  </a>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">កម្រិតវប្បធម៌</span>
-                  <span className="mobile-detail-val">{activeMobileStaff.education || '-'}</span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ឈ្មោះគណនី (User)</span>
-                  <span className="mobile-detail-val" style={{ fontFamily: 'monospace' }}>{activeMobileStaff.username || '-'}</span>
-                </div>
-                <div className="mobile-detail-cell">
-                  <span className="mobile-detail-label">ពាក្យសម្ងាត់</span>
-                  <span className="mobile-detail-val" style={{ fontFamily: 'monospace' }}>{activeMobileStaff.password ? '••••••••' : '-'}</span>
-                </div>
-                <div className="mobile-detail-cell" style={{ gridColumn: 'span 2' }}>
-                  <span className="mobile-detail-label">ស្ថានភាពការងារ</span>
-                  <span className={`status-pill ${activeMobileStaff.status === 'active' ? 'active' : 'inactive'}`}>
-                    <span className="status-dot"></span>
-                    <span>{activeMobileStaff.status === 'active' ? 'កំពុងបម្រើការងារ' : 'ឈប់បម្រើការងារ'}</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mobile-sheet-actions">
-              <button
-                className="btn-action-primary"
-                onClick={() => {
-                  const target = activeMobileStaff;
-                  setActiveMobileStaff(null);
-                  handleOpenEdit(target);
-                }}
-              >
-                <Edit2 size={16} />
-                <span>កែប្រែព័ត៌មាន</span>
-              </button>
-
-              <button
-                className="btn-action-primary"
-                style={{ backgroundColor: '#1976d2' }}
-                onClick={() => {
-                  const target = activeMobileStaff;
-                  setActiveMobileStaff(null);
-                  setViewingStaff(target);
-                }}
-              >
-                <Eye size={16} />
-                <span>មើលលម្អិត</span>
-              </button>
-
-              <button
-                className="btn-action-primary"
-                style={{ backgroundColor: '#c62828' }}
-                onClick={() => {
-                  const target = activeMobileStaff;
-                  setActiveMobileStaff(null);
-                  if (window.confirm(`តើលោកនាយកពិតជាចង់លុប "${target.nameKh}" មែនទេ?`)) {
-                    deleteStaff(target.id);
-                  }
-                }}
-              >
-                <Trash2 size={16} />
-                <span>លុប</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              ) : null
+            }
+            onEdit={() => {
+              const target = currentStaff;
+              closeStaffModal();
+              handleOpenEdit(target);
+            }}
+            onDelete={() => {
+              const target = currentStaff;
+              closeStaffModal();
+              if (window.confirm(`តើលោកនាយកពិតជាចង់លុប "${target.nameKh}" មែនទេ?`)) {
+                deleteStaff(target.id);
+              }
+            }}
+          />
+        );
+      })()}
     </div>
   );
 };
