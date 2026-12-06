@@ -79,6 +79,19 @@ export function toKhmerDigits(value) {
   return String(value).replace(/\d/g, (d) => KHMER_DIGITS[Number(d)]);
 }
 
+/**
+ * Format a class name into compact Khmer style, e.g. "ថ្នាក់ទី4ក" -> "ថ្នាក់ទី៤(ក)".
+ */
+export function formatKhmerClassLabel(className) {
+  if (!className || className === '-') return '';
+  const khmer = toKhmerDigits(String(className).trim());
+  const match = khmer.match(/^ថ្នាក់ទី\s*([០-៩]+)\s*\(?\s*([ក-អ])\s*\)?$/);
+  if (match) {
+    return `ថ្នាក់ទី${match[1]}(${match[2]})`;
+  }
+  return khmer;
+}
+
 export function toISODateString(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

@@ -9953,100 +9953,102 @@ export const ReportsManagement = () => {
                       <col style={{ width: '78px' }} />
                     </colgroup>
 
-                    <thead>
-                      <tr style={{ height: '112px', backgroundColor: '#ffffff' }}>
-                        <th
-                          style={{
-                            border: '1px solid #000',
-                            textAlign: 'center',
-                            verticalAlign: 'middle',
-                            fontWeight: 700,
-                            padding: '4px 2px',
-                            color: '#111827'
-                          }}
-                        >
-                          ល.រ
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid #000',
-                            textAlign: 'center',
-                            verticalAlign: 'middle',
-                            fontWeight: 700,
-                            padding: '4px 6px',
-                            color: '#111827'
-                          }}
-                        >
-                          ឈ្មោះសិស្ស
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid #000',
-                            textAlign: 'center',
-                            verticalAlign: 'middle',
-                            fontWeight: 700,
-                            padding: '4px 2px',
-                            color: '#111827'
-                          }}
-                        >
-                          ភេទ
-                        </th>
-                        {bookBorrowingColumns.map((colName, ci) => (
+                    {page.isFirst && (
+                      <thead>
+                        <tr style={{ height: '112px', backgroundColor: '#ffffff' }}>
                           <th
-                            key={`hdr-${ci}`}
                             style={{
                               border: '1px solid #000',
-                              height: '112px',
-                              verticalAlign: 'bottom',
+                              textAlign: 'center',
+                              verticalAlign: 'middle',
+                              fontWeight: 700,
                               padding: '4px 2px',
-                              textAlign: 'center'
+                              color: '#111827'
                             }}
                           >
-                            <div
+                            ល.រ
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid #000',
+                              textAlign: 'center',
+                              verticalAlign: 'middle',
+                              fontWeight: 700,
+                              padding: '4px 6px',
+                              color: '#111827'
+                            }}
+                          >
+                            ឈ្មោះសិស្ស
+                          </th>
+                          <th
+                            style={{
+                              border: '1px solid #000',
+                              textAlign: 'center',
+                              verticalAlign: 'middle',
+                              fontWeight: 700,
+                              padding: '4px 2px',
+                              color: '#111827'
+                            }}
+                          >
+                            ភេទ
+                          </th>
+                          {bookBorrowingColumns.map((colName, ci) => (
+                            <th
+                              key={`hdr-${ci}`}
                               style={{
-                                writingMode: 'vertical-rl',
-                                transform: 'rotate(180deg)',
-                                whiteSpace: 'nowrap',
-                                height: '104px',
-                                width: '100%',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'flex-start',
-                                fontWeight: 700,
-                                fontSize: '11px',
-                                color: '#111827'
+                                border: '1px solid #000',
+                                height: '112px',
+                                verticalAlign: 'bottom',
+                                padding: '4px 2px',
+                                textAlign: 'center'
                               }}
                             >
-                              {colName}
-                            </div>
+                              <div
+                                style={{
+                                  writingMode: 'vertical-rl',
+                                  transform: 'rotate(180deg)',
+                                  whiteSpace: 'nowrap',
+                                  height: '104px',
+                                  width: '100%',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'flex-start',
+                                  fontWeight: 700,
+                                  fontSize: '11px',
+                                  color: '#111827'
+                                }}
+                              >
+                                {colName}
+                              </div>
+                            </th>
+                          ))}
+                          <th
+                            style={{
+                              border: '1px solid #000',
+                              textAlign: 'center',
+                              verticalAlign: 'middle',
+                              fontWeight: 700,
+                              padding: '4px',
+                              color: '#111827'
+                            }}
+                          >
+                            ស្នាមមេដៃ
                           </th>
-                        ))}
-                        <th
-                          style={{
-                            border: '1px solid #000',
-                            textAlign: 'center',
-                            verticalAlign: 'middle',
-                            fontWeight: 700,
-                            padding: '4px',
-                            color: '#111827'
-                          }}
-                        >
-                          ស្នាមមេដៃ
-                        </th>
-                        <th
-                          style={{
-                            border: '1px solid #000',
-                            textAlign: 'center',
-                            verticalAlign: 'middle',
-                            fontWeight: 700,
-                            padding: '4px',
-                            color: '#111827'
-                          }}
-                        >
-                          ផ្សេងៗ
-                        </th>
-                      </tr>
-                    </thead>
+                          <th
+                            style={{
+                              border: '1px solid #000',
+                              textAlign: 'center',
+                              verticalAlign: 'middle',
+                              fontWeight: 700,
+                              padding: '4px',
+                              color: '#111827'
+                            }}
+                          >
+                            ផ្សេងៗ
+                          </th>
+                        </tr>
+                      </thead>
+                    )}
 
                     <tbody>
                       {page.rows.length === 0 ? (

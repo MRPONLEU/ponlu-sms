@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSchool } from '../context/SchoolContext';
 import {
   Award,
@@ -14,6 +14,8 @@ import {
 import { SUBJECT_GROUPS, initialSubjectTemplates } from '../data/subjectData';
 import { KingdomFlourish } from './KingdomHeader';
 import { findTeacherSignature } from '../utils/teacherSignature';
+import { getStudentCardTheme } from '../data/cardThemes';
+import { formatKhmerClassLabel } from '../utils/khmerCalendar';
 
 export const GradingManagement = () => {
   const {
@@ -41,6 +43,23 @@ export const GradingManagement = () => {
   const selectedMonth = sharedMonth || 'មករា';
   const setSelectedMonth = setSharedMonth;
   const [showMobileOptions, setShowMobileOptions] = useState(false);
+  const [showMobileFilter, setShowMobileFilter] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false));
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    const onToolbarAction = (e) => {
+      if (e.detail === 'filter') {
+        setShowMobileFilter((prev) => !prev);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('grades-toolbar-action', onToolbarAction);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('grades-toolbar-action', onToolbarAction);
+    };
+  }, []);
   const [editingScoreStudentId, setEditingScoreStudentId] = useState(null);
   const [tempScores, setTempScores] = useState({});
   const [showHonorsPrint, setShowHonorsPrint] = useState(false);
@@ -273,23 +292,24 @@ export const GradingManagement = () => {
 
   return (
     <div className="page-content">
-      {/* Unified Grading Header Card (ព័ត៌មានមុខវិជ្ជានៅខាងឆ្វេង | Dropdown និងប៊ូតុងនៅខាងស្ដាំ) */}
-      <div
-        className="no-print"
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '10px 16px',
-          backgroundColor: '#ffffff',
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
-          marginBottom: '14px',
-          flexWrap: 'wrap',
-          gap: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)'
-        }}
-      >
+      {/* Unified Grading Header Card (Hidden on mobile by default, toggled via Filter icon in Header) */}
+      {(!isMobile || showMobileFilter) && (
+        <div
+          className="no-print"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '10px 16px',
+            backgroundColor: '#ffffff',
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            marginBottom: '14px',
+            flexWrap: 'wrap',
+            gap: '12px',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)'
+          }}
+        >
         {/* Left Side: Subject Info */}
         {!showHonorsPrint ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -378,7 +398,8 @@ export const GradingManagement = () => {
             </select>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* NORMAL TABLE VIEW (Desktop Table vs Mobile Roster) */}
       {!showHonorsPrint ? (
@@ -644,7 +665,7 @@ export const GradingManagement = () => {
 
                           {/* ឈ្មោះសិស្ស (មិនបង្ហាញអក្សរឡាតាំងទេ) */}
                           <td style={{ padding: '6px 12px', whiteSpace: 'nowrap', minWidth: '140px' }}>
-                            <div style={{ fontWeight: 700, color: '#2b2520', fontSize: '13.5px' }}>
+                            <div style={{ fontWeight: 700, color: getStudentCardTheme(st).accent, fontSize: '13.5px' }}>
                               {st.nameKh}
                             </div>
                           </td>
@@ -656,17 +677,9 @@ export const GradingManagement = () => {
 
                           {/* ថ្នាក់ (ពេលមើលគ្រប់ថ្នាក់) */}
                           {isAllClasses && (
-                            <td style={{ textAlign: 'center', fontWeight: 600 }}>
-                              <span
-                                style={{
-                                  fontSize: '11.5px',
-                                  background: '#eef2ff',
-                                  color: '#3730a3',
-                                  padding: '2px 6px',
-                                  borderRadius: '4px'
-                                }}
-                              >
-                                {st.className || '-'}
+                            <td style={{ textAlign: 'center', fontWeight: 500 }}>
+                              <span style={{ fontSize: '12px', color: '#64748b' }}>
+                                {formatKhmerClassLabel(st.className) || '-'}
                               </span>
                             </td>
                           )}
@@ -902,69 +915,55 @@ export const GradingManagement = () => {
             </div>
           </div>
 
-          {/* Mobile Roster List */}
-          <div className="mobile-roster-list no-print">
+          {/* Mobile Contacts-Style Roster List */}
+          <div className="mobile-roster-list contacts-style no-print">
             {rankedStudents.length === 0 ? (
               <div className="mobile-roster-empty">មិនមានទិន្នន័យសិស្សក្នុងថ្នាក់នេះទេ</div>
             ) : (
-              rankedStudents.map((st) => (
-                <div
-                  key={st.id}
-                  className="mobile-roster-card"
-                  onClick={() => setActiveMobileGradeStudent(st)}
-                >
+              rankedStudents.map((st) => {
+                const theme = getStudentCardTheme(st);
+                return (
                   <div
-                    className="mobile-roster-avatar"
-                    style={{
-                      backgroundColor:
-                        st.rank === 1
-                          ? '#f59e0b'
-                          : st.rank === 2
-                            ? '#94a3b8'
-                            : st.rank === 3
-                              ? '#b45309'
-                              : '#82101e'
-                    }}
+                    key={st.id}
+                    className="mobile-roster-card"
+                    onClick={() => setActiveMobileGradeStudent(st)}
                   >
-                    {st.photo ? (
-                      <img src={st.photo} alt={st.nameKh} className="avatar-img-circle" />
-                    ) : (
-                      <span>{st.nameKh.charAt(0)}</span>
-                    )}
-                  </div>
-
-                  <div className="mobile-roster-info">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span className="mobile-roster-name-kh">{st.nameKh}</span>
-                      <span
-                        className="mobile-rank-badge"
-                        style={{
-                          backgroundColor: st.rank <= 3 ? '#fef3c7' : '#f1f5f9',
-                          color: st.rank <= 3 ? '#b45309' : '#475569',
-                          fontWeight: 700
-                        }}
-                      >
-                        លេខ {st.rank}
-                      </span>
+                    <div
+                      className="mobile-roster-avatar"
+                      style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                    >
+                      {st.photo ? (
+                        <img src={st.photo} alt={st.nameKh} className="avatar-img-circle" />
+                      ) : (
+                        <span>{st.nameKh.charAt(0)}</span>
+                      )}
                     </div>
-                    <span className="mobile-roster-name-sub">
-                      សរុប៖ <strong>{st.total}/{totalMaxScore}</strong> • មធ្យមភាគ {st.avg} • និទ្ទេស <strong>{st.grade}</strong>
-                    </span>
-                  </div>
 
-                  <button
-                    className="mobile-roster-dots-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveMobileGradeStudent(st);
-                    }}
-                    aria-label="បង្ហាញព័ត៌មានពិន្ទុផ្សេងៗ"
-                    title="បង្ហាញព័ត៌មានពិន្ទុផ្សេងៗ"
-                  >
-                    <MoreVertical size={20} />
-                  </button>
-                </div>
-              ))
+                    <div className="mobile-roster-info">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span className="mobile-roster-name-kh" style={{ color: theme.accent }}>
+                          {st.nameKh}
+                        </span>
+                        <span
+                          className="mobile-rank-badge"
+                          style={{
+                            backgroundColor: st.rank <= 3 ? '#fef3c7' : '#f1f5f9',
+                            color: st.rank <= 3 ? '#b45309' : '#475569',
+                            fontWeight: 700
+                          }}
+                        >
+                          លេខ {st.rank}
+                        </span>
+                      </div>
+                      <div className="mobile-contact-badges">
+                        <span className="mobile-contact-meta-text">
+                          សរុប៖ <strong>{st.total}/{totalMaxScore}</strong> · មធ្យមភាគ {st.avg} · និទ្ទេស <strong>{st.grade}</strong>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
             )}
           </div>
         </>

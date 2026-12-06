@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSchool } from '../context/SchoolContext';
 import {
   Search,
@@ -7,6 +7,7 @@ import {
   Grid,
   Plus,
   UserPlus,
+  Users,
   Edit2,
   Trash2,
   Eye,
@@ -28,6 +29,7 @@ import {
 import { fetchTelegramRecentChats } from '../utils/telegramNotifier';
 import { ModernProfileModal, CardFloralWatermark } from './ModernProfileModal';
 import { getStaffCardTheme } from '../data/cardThemes';
+import { formatKhmerClassLabel } from '../utils/khmerCalendar';
 
 const compressImageToDataUrl = (file, maxDim = 400, quality = 0.82, asPng = false) =>
   new Promise((resolve, reject) => {
@@ -74,6 +76,25 @@ export const StaffManagement = () => {
   const [showViewPassword, setShowViewPassword] = useState(false);
   const [tgChats, setTgChats] = useState([]);
   const [isFetchingTgChats, setIsFetchingTgChats] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false));
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    const onToolbarAction = (e) => {
+      if (e.detail === 'search') {
+        setShowMobileSearch((prev) => !prev);
+      } else if (e.detail === 'add') {
+        setEditingStaff(null);
+        setIsAddModalOpen(true);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('staff-toolbar-action', onToolbarAction);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('staff-toolbar-action', onToolbarAction);
+    };
+  }, []);
 
   const handleFetchTelegramChats = async () => {
     setIsFetchingTgChats(true);
@@ -231,44 +252,11 @@ export const StaffManagement = () => {
 
   return (
     <div className="page-content">
-      {/* Control Bar (Search, Filters, Print, View, Add) */}
-      <div className="control-bar mobile-red-banner no-print">
-        {/* Top Header Row on Mobile: Title on Left, Action Icons on Right */}
-        <div className="mobile-banner-top-row">
-          <div className="mobile-bar-title">គ្រប់គ្រងបុគ្គលិក</div>
-
-          {/* Mobile Action Icons Group (Search & Filter Icon, Add Icon) */}
-          <div className="mobile-action-icons-group">
-            {/* Search & Filter Toggle Icon */}
-            <button
-              type="button"
-              className={`mobile-circle-btn ${showMobileSearch || searchTerm || hasActiveFilter ? 'active' : ''}`}
-              onClick={() => setShowMobileSearch(!showMobileSearch)}
-              title="ស្វែងរក និងត្រងទិន្នន័យបុគ្គលិក"
-              aria-label="ស្វែងរក និងត្រងទិន្នន័យបុគ្គលិក"
-            >
-              <Search size={17} strokeWidth={2.2} />
-              {(searchTerm || hasActiveFilter) && <span className="filter-badge-dot"></span>}
-            </button>
-
-            {/* Add Staff Icon */}
-            <button
-              type="button"
-              className="mobile-circle-btn add-btn"
-              onClick={() => {
-                setEditingStaff(null);
-                setIsAddModalOpen(true);
-              }}
-              title="បន្ថែមបុគ្គលិកថ្មី"
-              aria-label="បន្ថែមបុគ្គលិកថ្មី"
-            >
-              <UserPlus size={19} strokeWidth={2.2} />
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Expandable Search Panel (Full Width) */}
-        {showMobileSearch && (
+      {/* Control Bar (Hidden on mobile by default, toggled via Search icon in Header) */}
+      {(!isMobile || showMobileSearch) && (
+        <div className="control-bar mobile-red-banner no-print">
+          {/* Mobile Expandable Search Panel (Full Width) */}
+          {showMobileSearch && (
           <div className="mobile-expandable-search-panel">
             <Search size={16} className="search-icon" />
             <input
@@ -388,7 +376,59 @@ export const StaffManagement = () => {
             <span>បន្ថែមថ្មី</span>
           </button>
         </div>
-      </div>
+        </div>
+      )}
+
+      {/* Vivid Summary Card (បុគ្គលិកសរុប) */}
+      {(() => {
+        const totalCount = filteredStaff.length;
+        const activeCount = filteredStaff.filter((s) => s.status === 'active').length;
+        const femaleCount = filteredStaff.filter((s) => s.gender === 'ស្រី').length;
+        return (
+          <div
+            className="no-print"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              padding: '14px 16px',
+              marginBottom: '12px',
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 55%, #9333ea 100%)',
+              color: '#ffffff',
+              boxShadow: '0 8px 20px rgba(124, 58, 237, 0.28)'
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255, 255, 255, 0.92)' }}>
+                បុគ្គលិក &amp; លោកគ្រូ-អ្នកគ្រូសរុប
+              </span>
+              <span style={{ fontSize: '24px', fontWeight: 800, lineHeight: 1.15, color: '#ffffff' }}>
+                {totalCount} <span style={{ fontSize: '15px', fontWeight: 600 }}>រូប</span>
+              </span>
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255, 255, 255, 0.92)' }}>
+                កំពុងបម្រើការងារ៖ {activeCount} នាក់ · ស្រី៖ {femaleCount} នាក់
+              </span>
+            </div>
+            <div
+              style={{
+                width: '46px',
+                height: '46px',
+                borderRadius: '12px',
+                background: 'rgba(255, 255, 255, 0.2)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <Users size={24} color="#ffffff" />
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Roster Table (Desktop) or Mobile List (Phone) or Grid */}
       {viewMode === 'list' ? (
@@ -426,9 +466,10 @@ export const StaffManagement = () => {
                       </td>
                     </tr>
                   ) : (
-                    filteredStaff.map((staff) => {
+                    filteredStaff.map((staff, idx) => {
                       const isSelected = selectedStaffIds.includes(staff.id);
                       const isCurrentActive = staff.status === 'active';
+                      const theme = getStaffCardTheme(staff, idx);
 
                       return (
                         <tr key={staff.id} style={{ backgroundColor: isSelected ? '#f5f8ff' : undefined }}>
@@ -441,24 +482,24 @@ export const StaffManagement = () => {
                             />
                           </td>
 
-                          <td>
+                          <td onClick={() => setViewingStaff(staff)} style={{ cursor: 'pointer' }}>
                             <div className="cell-person-info">
                               <div
                                 className="avatar-person"
                                 style={{
-                                  backgroundColor: staff.avatarColor || '#cfd8dc',
+                                  background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`,
                                   color: '#ffffff',
                                   overflow: 'hidden'
                                 }}
                               >
                                 {staff.photo ? (
-                                  <img src={staff.photo} alt={staff.nameKh} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                  <img src={staff.photo} alt={staff.nameKh} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />
                                 ) : (
                                   staff.nameKh.charAt(0)
                                 )}
                               </div>
                               <div className="person-names">
-                                <span className="person-khmer-name">{staff.nameKh}</span>
+                                <span className="person-khmer-name" style={{ color: theme.accent }}>{staff.nameKh}</span>
                                 <span className="person-latin-name">{staff.nameEn || 'Staff Member'}</span>
                               </div>
                             </div>
@@ -470,9 +511,14 @@ export const StaffManagement = () => {
 
                           <td>
                             <span style={{ fontWeight: 600, color: '#333' }}>{staff.position}</span>
-                            {staff.assignedClass && staff.assignedClass !== '-' && (
-                              <span style={{ fontSize: '11px', color: '#6b635b', display: 'block' }}>
-                                ({staff.assignedClass})
+                            {(formatKhmerClassLabel(staff.assignedClass) || staff.gender) && (
+                              <span style={{ fontSize: '11.5px', color: '#64748b', display: 'block', marginTop: '2px' }}>
+                                {[
+                                  formatKhmerClassLabel(staff.assignedClass),
+                                  staff.gender ? `ភេទ ${staff.gender}` : ''
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
                               </span>
                             )}
                           </td>
@@ -490,13 +536,6 @@ export const StaffManagement = () => {
 
                           <td>
                             <div className="cell-actions" style={{ justifyContent: 'center' }}>
-                              <button
-                                className="btn-icon-view"
-                                title="មើលព័ត៌មានលម្អិត"
-                                onClick={() => setViewingStaff(staff)}
-                              >
-                                <Eye size={15} />
-                              </button>
                               <button
                                 className="btn-icon-edit"
                                 title="កែប្រែ"
@@ -565,12 +604,14 @@ export const StaffManagement = () => {
                         >
                           {staff.position}
                         </span>
-                        {staff.assignedClass && staff.assignedClass !== '-' && (
-                          <span
-                            className="mobile-contact-pill"
-                            style={{ background: '#ecfdf5', color: '#047857' }}
-                          >
-                            {staff.assignedClass}
+                        {(formatKhmerClassLabel(staff.assignedClass) || staff.gender) && (
+                          <span className="mobile-contact-meta-text">
+                            {[
+                              formatKhmerClassLabel(staff.assignedClass),
+                              staff.gender ? `ភេទ ${staff.gender}` : ''
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </span>
                         )}
                         {!isActive && (
@@ -583,24 +624,6 @@ export const StaffManagement = () => {
                         )}
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      className="mobile-contact-action-circle"
-                      style={{
-                        background: isActive
-                          ? `linear-gradient(135deg, ${theme.from}, ${theme.to})`
-                          : '#ef4444'
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveMobileStaff(staff);
-                      }}
-                      aria-label="បង្ហាញព័ត៌មានបុគ្គលិក"
-                      title="បង្ហាញព័ត៌មានបុគ្គលិក"
-                    >
-                      <Eye size={16} />
-                    </button>
                   </div>
                 );
               })

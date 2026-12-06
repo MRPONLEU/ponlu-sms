@@ -2989,6 +2989,28 @@ button, input, select, textarea, table, th, td {
     background: rgba(255, 255, 255, 0.25);
   }
 
+  .mobile-header-plain-btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.45));
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-header-plain-btn:active {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+
   .reports-top-controls-row .btn-report-toolbar-action {
     display: none !important;
   }
@@ -4093,6 +4115,28 @@ button, input, select, textarea, table, th, td {
     font-size: 11px;
     font-weight: 700;
     line-height: 1.3;
+  }
+
+  .mobile-contact-meta-text {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.35;
+  }
+
+  .mobile-attendance-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .mobile-attendance-actions .attendance-status-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    font-size: 12px;
+    border-radius: 8px;
   }
 
   .mobile-contact-action-circle {

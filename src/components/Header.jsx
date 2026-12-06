@@ -7,7 +7,10 @@ import {
   LogOut,
   Filter,
   Settings,
-  Printer
+  Printer,
+  Search,
+  FileSpreadsheet,
+  UserPlus
 } from 'lucide-react';
 
 export const Header = () => {
@@ -102,12 +105,78 @@ export const Header = () => {
 
       {/* Right: Mobile Report Actions, User Badge, Notification Bell & Logout */}
       <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        {activeTab === 'students' && (
+          <div className="mobile-header-report-actions">
+            <button
+              type="button"
+              className="mobile-header-plain-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('students-toolbar-action', { detail: 'search' }))}
+              title="ស្វែងរក និងត្រងទិន្នន័យសិស្ស"
+              aria-label="ស្វែងរកសិស្ស"
+            >
+              <Search size={19} strokeWidth={2.2} />
+            </button>
+            <button
+              type="button"
+              className="mobile-header-plain-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('students-toolbar-action', { detail: 'import' }))}
+              title="នាំចូលសិស្សពី Excel (MoEYS / PLP)"
+              aria-label="នាំចូលសិស្សពី Excel"
+            >
+              <FileSpreadsheet size={19} strokeWidth={2.2} />
+            </button>
+            <button
+              type="button"
+              className="mobile-header-plain-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('students-toolbar-action', { detail: 'add' }))}
+              title="ចុះឈ្មោះសិស្សថ្មី"
+              aria-label="ចុះឈ្មោះសិស្សថ្មី"
+            >
+              <UserPlus size={20} strokeWidth={2.2} />
+            </button>
+          </div>
+        )}
+        {activeTab === 'staff' && (
+          <div className="mobile-header-report-actions">
+            <button
+              type="button"
+              className="mobile-header-plain-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('staff-toolbar-action', { detail: 'search' }))}
+              title="ស្វែងរក និងត្រងទិន្នន័យបុគ្គលិក"
+              aria-label="ស្វែងរកបុគ្គលិក"
+            >
+              <Search size={19} strokeWidth={2.2} />
+            </button>
+            <button
+              type="button"
+              className="mobile-header-plain-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('staff-toolbar-action', { detail: 'add' }))}
+              title="បន្ថែមបុគ្គលិកថ្មី"
+              aria-label="បន្ថែមបុគ្គលិកថ្មី"
+            >
+              <UserPlus size={20} strokeWidth={2.2} />
+            </button>
+          </div>
+        )}
         {activeTab === 'attendance' && (
           <div className="mobile-header-report-actions">
             <button
               type="button"
               className="mobile-header-icon-btn"
               onClick={() => window.dispatchEvent(new CustomEvent('attendance-toolbar-action', { detail: 'filter' }))}
+              title="តម្រង (Filter)"
+              aria-label="Filter"
+            >
+              <Filter size={17} />
+            </button>
+          </div>
+        )}
+        {activeTab === 'grades' && (
+          <div className="mobile-header-report-actions">
+            <button
+              type="button"
+              className="mobile-header-icon-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('grades-toolbar-action', { detail: 'filter' }))}
               title="តម្រង (Filter)"
               aria-label="Filter"
             >

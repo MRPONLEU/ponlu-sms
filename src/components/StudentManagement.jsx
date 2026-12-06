@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSchool } from '../context/SchoolContext';
 import {
   Search,
@@ -27,6 +27,7 @@ import {
 import { StudentImportModal } from './StudentImportModal';
 import { ModernProfileModal } from './ModernProfileModal';
 import { getStudentCardTheme } from '../data/cardThemes';
+import { formatKhmerClassLabel } from '../utils/khmerCalendar';
 
 const compressImageToDataUrl = (file, maxDim = 400, quality = 0.82) =>
   new Promise((resolve, reject) => {
@@ -68,6 +69,8 @@ export const StudentManagement = () => {
   const [selectedGender, setSelectedGender] = useState('all');
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false));
+  const handleOpenAddRef = useRef(null);
 
   const hasActiveFilter = selectedClass !== 'all' || selectedGender !== 'all';
 
@@ -164,6 +167,26 @@ export const StudentManagement = () => {
     });
     setIsAddModalOpen(true);
   };
+  handleOpenAddRef.current = handleOpenAdd;
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    const onToolbarAction = (e) => {
+      if (e.detail === 'search') {
+        setShowMobileSearch((prev) => !prev);
+      } else if (e.detail === 'import') {
+        setIsImportModalOpen(true);
+      } else if (e.detail === 'add') {
+        handleOpenAddRef.current?.();
+      }
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('students-toolbar-action', onToolbarAction);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('students-toolbar-action', onToolbarAction);
+    };
+  }, []);
 
   const handleOpenEdit = (st) => {
     setEditingStudent(st);
@@ -273,53 +296,11 @@ export const StudentManagement = () => {
 
   return (
     <div className="page-content">
-      {/* Control Bar */}
-      <div className="control-bar mobile-red-banner no-print">
-        {/* Top Header Row on Mobile: Title on Left, Action Icons on Right */}
-        <div className="mobile-banner-top-row">
-          <div className="mobile-bar-title">គ្រប់គ្រងសិស្ស</div>
-
-          {/* Mobile Action Icons Group (Search & Filter Icon, Add Icon) */}
-          <div className="mobile-action-icons-group">
-            {/* Search & Filter Toggle Icon */}
-            <button
-              type="button"
-              className={`mobile-circle-btn ${showMobileSearch || searchTerm || hasActiveFilter ? 'active' : ''}`}
-              onClick={() => setShowMobileSearch(!showMobileSearch)}
-              title="ស្វែងរក និងត្រងទិន្នន័យសិស្ស"
-              aria-label="ស្វែងរក និងត្រងទិន្នន័យសិស្ស"
-            >
-              <Search size={17} strokeWidth={2.2} />
-              {(searchTerm || hasActiveFilter) && <span className="filter-badge-dot"></span>}
-            </button>
-
-            {/* Import Excel Icon */}
-            <button
-              type="button"
-              className="mobile-circle-btn import-excel-btn"
-              onClick={() => setIsImportModalOpen(true)}
-              title="នាំចូលសិស្សពី Excel (MoEYS / PLP)"
-              aria-label="នាំចូលសិស្សពី Excel"
-              style={{ backgroundColor: '#107c41', color: '#ffffff' }}
-            >
-              <FileSpreadsheet size={18} strokeWidth={2.2} />
-            </button>
-
-            {/* Add Student Icon */}
-            <button
-              type="button"
-              className="mobile-circle-btn add-btn"
-              onClick={handleOpenAdd}
-              title="ចុះឈ្មោះសិស្សថ្មី"
-              aria-label="ចុះឈ្មោះសិស្សថ្មី"
-            >
-              <UserPlus size={19} strokeWidth={2.2} />
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Expandable Search Panel (Full Width) */}
-        {showMobileSearch && (
+      {/* Control Bar (Hidden on mobile by default, toggled via Search icon in Header) */}
+      {(!isMobile || showMobileSearch) && (
+        <div className="control-bar mobile-red-banner no-print">
+          {/* Mobile Expandable Search Panel (Full Width) */}
+          {showMobileSearch && (
           <div className="mobile-expandable-search-panel">
             <Search size={16} className="search-icon" />
             <input
@@ -427,7 +408,60 @@ export const StudentManagement = () => {
             <span>ចុះឈ្មោះសិស្សថ្មី</span>
           </button>
         </div>
-      </div>
+        </div>
+      )}
+
+      {/* Vivid Summary Card (សិស្សានុសិស្សសរុប) */}
+      {(() => {
+        const totalCount = filteredStudents.length;
+        const femaleCount = filteredStudents.filter((s) => s.gender === 'ស្រី').length;
+        const maleCount = totalCount - femaleCount;
+        const femalePct = totalCount > 0 ? Math.round((femaleCount / totalCount) * 100) : 0;
+        return (
+          <div
+            className="no-print"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              padding: '14px 16px',
+              marginBottom: '12px',
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)',
+              color: '#ffffff',
+              boxShadow: '0 8px 20px rgba(37, 99, 235, 0.28)'
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255, 255, 255, 0.92)' }}>
+                សិស្សានុសិស្សសរុប
+              </span>
+              <span style={{ fontSize: '24px', fontWeight: 800, lineHeight: 1.15, color: '#ffffff' }}>
+                {totalCount} <span style={{ fontSize: '15px', fontWeight: 600 }}>នាក់</span>
+              </span>
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255, 255, 255, 0.92)' }}>
+                សិស្សស្រី៖ {femaleCount} នាក់ ({femalePct}%) · ប្រុស៖ {maleCount} នាក់
+              </span>
+            </div>
+            <div
+              style={{
+                width: '46px',
+                height: '46px',
+                borderRadius: '12px',
+                background: 'rgba(255, 255, 255, 0.2)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <GraduationCap size={24} color="#ffffff" />
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Desktop Table View */}
       <div className="desktop-table-container">
@@ -469,6 +503,7 @@ export const StudentManagement = () => {
             ) : (
               filteredStudents.map((st) => {
                 const isSelected = selectedStudentIds.includes(st.id);
+                const theme = getStudentCardTheme(st);
                 return (
                   <tr key={st.id} style={{ backgroundColor: isSelected ? '#f5f8ff' : undefined }}>
                     <td style={{ textAlign: 'center' }}>
@@ -488,24 +523,24 @@ export const StudentManagement = () => {
                       {st.id}
                     </td>
 
-                    <td>
+                    <td onClick={() => setViewingStudent(st)} style={{ cursor: 'pointer' }}>
                       <div className="cell-person-info">
                         <div
                           className="avatar-person"
                           style={{
-                            backgroundColor: st.gender === 'ស្រី' ? '#f06292' : '#64b5f6',
+                            background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`,
                             color: '#ffffff',
                             overflow: 'hidden'
                           }}
                         >
                           {st.photo ? (
-                            <img src={st.photo} alt={st.nameKh} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <img src={st.photo} alt={st.nameKh} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />
                           ) : (
                             st.nameKh.charAt(0)
                           )}
                         </div>
                         <div className="person-names">
-                          <span className="person-khmer-name">{st.nameKh}</span>
+                          <span className="person-khmer-name" style={{ color: theme.accent }}>{st.nameKh}</span>
                           <span className="person-latin-name">{st.nameEn || 'Student'}</span>
                         </div>
                       </div>
@@ -514,20 +549,15 @@ export const StudentManagement = () => {
                     <td>{st.gender}</td>
                     <td>{st.dob}</td>
                     <td>
-                      <span style={{ fontWeight: 600, color: 'var(--primary-red, #82101e)' }}>{st.className}</span>
+                      <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#475569' }}>
+                        {formatKhmerClassLabel(st.className)}
+                      </span>
                     </td>
                     <td>{st.fatherName || st.motherName || 'អាណាព្យាបាល'}</td>
                     <td>{st.guardianPhone || '-'}</td>
 
                     <td>
                       <div className="cell-actions" style={{ justifyContent: 'center' }}>
-                        <button
-                          className="btn-icon-view"
-                          title="មើលប្រវត្តិរូបសិស្ស"
-                          onClick={() => setViewingStudent(st)}
-                        >
-                          <Eye size={15} />
-                        </button>
                         <button
                           className="btn-icon-edit"
                           title="កែប្រែ"
@@ -589,20 +619,13 @@ export const StudentManagement = () => {
                     {st.nameKh}
                   </span>
                   <div className="mobile-contact-badges">
-                    <span
-                      className="mobile-contact-pill"
-                      style={{ background: theme.tint, color: theme.accent, border: `1px solid ${theme.border}` }}
-                    >
-                      {st.className}
-                    </span>
-                    <span
-                      className="mobile-contact-pill"
-                      style={{
-                        background: st.gender === 'ស្រី' ? '#fdf2f8' : '#ecfdf5',
-                        color: st.gender === 'ស្រី' ? '#be185d' : '#047857'
-                      }}
-                    >
-                      {st.gender}
+                    <span className="mobile-contact-meta-text">
+                      {[
+                        formatKhmerClassLabel(st.className),
+                        st.gender ? `ភេទ ${st.gender}` : ''
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
                     {hasSpecialStatus && (
                       <span
@@ -614,20 +637,6 @@ export const StudentManagement = () => {
                     )}
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  className="mobile-contact-action-circle"
-                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setViewingStudent(st);
-                  }}
-                  aria-label="បង្ហាញព័ត៌មានសិស្ស"
-                  title="បង្ហាញព័ត៌មានសិស្ស"
-                >
-                  <Eye size={16} />
-                </button>
               </div>
             );
           })
