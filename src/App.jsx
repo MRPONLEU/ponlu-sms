@@ -13,6 +13,7 @@ import { TimetableManagement } from './components/TimetableManagement';
 import { AnnouncementsManagement } from './components/AnnouncementsManagement';
 import { SettingsAndBackup } from './components/SettingsAndBackup';
 import { MeetingsManagement } from './components/MeetingsManagement';
+import { LeaveManagement } from './components/LeaveManagement';
 import { FundraisingManagement } from './components/FundraisingManagement';
 import { LoginScreen } from './components/LoginScreen';
 import {
@@ -82,6 +83,8 @@ const MainApp = () => {
         return <ReportsManagement />;
       case 'meetings':
         return <MeetingsManagement />;
+      case 'leave':
+        return <LeaveManagement />;
       case 'fundraising':
         return <FundraisingManagement />;
       case 'timetable':

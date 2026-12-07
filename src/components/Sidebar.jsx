@@ -15,6 +15,7 @@ import {
   ChevronDown,
   BarChart3,
   ClipboardList,
+  FileText,
   Wallet,
   LogOut,
   LogIn,
@@ -122,6 +123,12 @@ export const Sidebar = () => {
       id: 'meetings',
       label: 'គ្រប់គ្រងការប្រជុំ',
       icon: CalendarCheck,
+      badge: 'ថ្មី'
+    },
+    {
+      id: 'leave',
+      label: 'ពាក្យសុំច្បាប់',
+      icon: FileText,
       badge: 'ថ្មី'
     },
     {

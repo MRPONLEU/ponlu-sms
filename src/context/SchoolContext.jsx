@@ -101,6 +101,7 @@ export const SYSTEM_MODULES = [
   { id: 'grades', label: 'ពិន្ទុ & ចំណាត់ថ្នាក់' },
   { id: 'reports', label: 'របាយការណ៍ & PDF' },
   { id: 'meetings', label: 'គ្រប់គ្រងការប្រជុំ' },
+  { id: 'leave', label: 'ពាក្យសុំច្បាប់' },
   { id: 'fundraising', label: 'ប្រមូលថវិកា' },
   { id: 'timetable', label: 'កាលវិភាគ' },
   { id: 'announcements', label: 'សេចក្តីជូនដំណឹង' },
@@ -108,11 +109,26 @@ export const SYSTEM_MODULES = [
 ];
 
 export const DEFAULT_ROLE_PERMISSIONS = {
-  នាយករងសាលា: ['dashboard', 'staff', 'classes', 'students', 'attendance', 'grades', 'reports', 'meetings', 'fundraising', 'timetable', 'announcements', 'settings'],
-  គ្រូបង្រៀន: ['dashboard', 'students', 'attendance', 'grades', 'reports', 'fundraising', 'timetable', 'announcements'],
-  'បណ្ណារក្ស / រដ្ឋបាល': ['dashboard', 'students', 'reports', 'announcements'],
-  គណនេយ្យករ: ['dashboard', 'fundraising', 'reports', 'announcements'],
-  អ្នកគ្រប់គ្រង: ['dashboard', 'staff', 'classes', 'students', 'attendance', 'grades', 'reports', 'meetings', 'fundraising', 'timetable', 'announcements', 'settings']
+  នាយករងសាលា: ['dashboard', 'staff', 'classes', 'students', 'attendance', 'grades', 'reports', 'meetings', 'leave', 'fundraising', 'timetable', 'announcements', 'settings'],
+  គ្រូបង្រៀន: ['dashboard', 'students', 'attendance', 'grades', 'reports', 'leave', 'fundraising', 'timetable', 'announcements'],
+  'បណ្ណារក្ស / រដ្ឋបាល': ['dashboard', 'students', 'reports', 'leave', 'announcements'],
+  គណនេយ្យករ: ['dashboard', 'fundraising', 'reports', 'leave', 'announcements'],
+  អ្នកគ្រប់គ្រង: ['dashboard', 'staff', 'classes', 'students', 'attendance', 'grades', 'reports', 'meetings', 'leave', 'fundraising', 'timetable', 'announcements', 'settings']
+};
+
+const mergeRolePermissionsWithDefaults = (raw, scope = 'local') => {
+  const merged = { ...DEFAULT_ROLE_PERMISSIONS, ...(raw && typeof raw === 'object' ? raw : {}) };
+  const migratedKey = `${STORAGE_KEY}_perm_v2_leave_${scope}`;
+  const alreadyMigrated = localStorage.getItem(migratedKey) === '1';
+  if (!alreadyMigrated) {
+    Object.keys(DEFAULT_ROLE_PERMISSIONS).forEach((role) => {
+      if (DEFAULT_ROLE_PERMISSIONS[role].includes('leave') && Array.isArray(merged[role]) && !merged[role].includes('leave')) {
+        merged[role] = [...merged[role], 'leave'];
+      }
+    });
+    localStorage.setItem(migratedKey, '1');
+  }
+  return merged;
 };
 
 export const SchoolProvider = ({ children }) => {
@@ -291,6 +307,19 @@ export const SchoolProvider = ({ children }) => {
     return [];
   });
 
+  const [leaveRequests, setLeaveRequests] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`${STORAGE_KEY}_leave_requests`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return [];
+  });
+
   const [scheduledAnnouncements, setScheduledAnnouncements] = useState(() => {
     try {
       const saved = localStorage.getItem(`${STORAGE_KEY}_scheduled_announcements`);
@@ -310,7 +339,7 @@ export const SchoolProvider = ({ children }) => {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
-          return { ...DEFAULT_ROLE_PERMISSIONS, ...parsed };
+          return mergeRolePermissionsWithDefaults(parsed);
         }
       }
     } catch (e) {
@@ -641,11 +670,12 @@ export const SchoolProvider = ({ children }) => {
         if (Array.isArray(remoteData.meetings)) setMeetings(remoteData.meetings);
         if (Array.isArray(remoteData.school_committee)) setSchoolCommittee(remoteData.school_committee);
         if (Array.isArray(remoteData.fundraising)) setFundraisingProjects(remoteData.fundraising);
+        if (Array.isArray(remoteData.leave_requests)) setLeaveRequests(remoteData.leave_requests);
         if (Array.isArray(remoteData.scheduled_announcements)) {
           setScheduledAnnouncements(remoteData.scheduled_announcements);
         }
         if (remoteData.role_permissions && typeof remoteData.role_permissions === 'object') {
-          setRolePermissions({ ...DEFAULT_ROLE_PERMISSIONS, ...remoteData.role_permissions });
+          setRolePermissions(mergeRolePermissionsWithDefaults(remoteData.role_permissions, 'remote'));
         }
         if (remoteData.templates) setTemplates(remoteData.templates);
         if (remoteData.subjectConfig) setSubjectConfig(remoteData.subjectConfig);
@@ -668,6 +698,7 @@ export const SchoolProvider = ({ children }) => {
           ['meetings', meetings],
           ['school_committee', schoolCommittee],
           ['fundraising', fundraisingProjects],
+          ['leave_requests', leaveRequests],
           ['scheduled_announcements', scheduledAnnouncements],
           ['role_permissions', rolePermissions],
           ['templates', templates],
@@ -748,6 +779,11 @@ export const SchoolProvider = ({ children }) => {
     localStorage.setItem(`${STORAGE_KEY}_fundraising`, JSON.stringify(fundraisingProjects));
     syncToSupabase('fundraising', fundraisingProjects);
   }, [fundraisingProjects]);
+
+  useEffect(() => {
+    localStorage.setItem(`${STORAGE_KEY}_leave_requests`, JSON.stringify(leaveRequests));
+    syncToSupabase('leave_requests', leaveRequests);
+  }, [leaveRequests]);
 
   useEffect(() => {
     localStorage.setItem(`${STORAGE_KEY}_role_permissions`, JSON.stringify(rolePermissions));
@@ -1391,14 +1427,37 @@ export const SchoolProvider = ({ children }) => {
       ).length
     : 0;
 
+  const toMinutes = (hhmm) => {
+    const [h, m] = String(hhmm || '00:00').split(':').map((n) => parseInt(n, 10));
+    return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+  };
+
+  const getLocalTodayStr = (d = new Date()) => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
   // Scheduled & Daily Recurring Announcements
   const addScheduledAnnouncement = (item) => {
+    const now = new Date();
+    const todayStr = getLocalTodayStr(now);
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const targetMinutes = toMinutes(item.sendTime);
+    // If creating a daily schedule whose time for today has already passed,
+    // mark today as already sent so it starts tomorrow at the exact scheduled time.
+    const initialSentDates =
+      item.scheduleType === 'daily' && nowMinutes > targetMinutes
+        ? [todayStr]
+        : [];
+
     const newItem = {
       ...item,
       id: `SCH-${Date.now()}`,
       enabled: true,
       status: 'pending',
-      sentDates: [],
+      sentDates: initialSentDates,
       createdAt: new Date().toISOString()
     };
     setScheduledAnnouncements((prev) => [newItem, ...prev]);
@@ -1427,37 +1486,52 @@ export const SchoolProvider = ({ children }) => {
 
   useEffect(() => {
     const checkAndDispatchSchedules = () => {
+      if (isSupabaseConfigured() && !supabaseReadyRef.current) return;
       const list = scheduledAnnouncementsRef.current || [];
       if (list.length === 0) return;
 
       const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const todayStr = `${yyyy}-${mm}-${dd}`;
-      const hh = String(now.getHours()).padStart(2, '0');
-      const min = String(now.getMinutes()).padStart(2, '0');
-      const nowTimeStr = `${hh}:${min}`;
+      const todayStr = getLocalTodayStr(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
       const dayOfWeek = now.getDay(); // 0 = Sunday
 
       const dueItems = [];
       const updatedList = list.map((item) => {
         if (item.enabled === false) return item;
+        const targetMinutes = toMinutes(item.sendTime);
+        const diffMinutes = nowMinutes - targetMinutes;
+        const isWithinExactWindow = diffMinutes >= 0 && diffMinutes <= 2;
+        const dedupKey = `${STORAGE_KEY}_sch_sent_${item.id}_${todayStr}`;
 
         if (item.scheduleType === 'once') {
-          if (item.status === 'sent') return item;
-          const isDue =
-            todayStr > (item.sendDate || '') ||
-            (todayStr === item.sendDate && nowTimeStr >= (item.sendTime || '00:00'));
-          if (isDue) {
+          if (item.status === 'sent' || item.status === 'expired') return item;
+          if (todayStr === item.sendDate && isWithinExactWindow) {
+            if (localStorage.getItem(dedupKey) === '1') {
+              return { ...item, status: 'sent', lastSentDate: todayStr };
+            }
+            localStorage.setItem(dedupKey, '1');
             dueItems.push(item);
             return { ...item, status: 'sent', lastSentDate: todayStr };
+          }
+          if (
+            (item.sendDate && todayStr > item.sendDate) ||
+            (todayStr === item.sendDate && diffMinutes > 2)
+          ) {
+            return { ...item, status: 'expired' };
           }
         } else if (item.scheduleType === 'daily') {
           if (item.weekdaysOnly && dayOfWeek === 0) return item;
           const sentDates = Array.isArray(item.sentDates) ? item.sentDates : [];
           if (sentDates.includes(todayStr)) return item;
-          if (nowTimeStr >= (item.sendTime || '00:00')) {
+          if (isWithinExactWindow) {
+            if (localStorage.getItem(dedupKey) === '1') {
+              return {
+                ...item,
+                sentDates: [...sentDates.slice(-13), todayStr],
+                lastSentDate: todayStr
+              };
+            }
+            localStorage.setItem(dedupKey, '1');
             dueItems.push(item);
             return {
               ...item,
@@ -1485,8 +1559,7 @@ export const SchoolProvider = ({ children }) => {
       }
     };
 
-    checkAndDispatchSchedules();
-    const timer = setInterval(checkAndDispatchSchedules, 20000);
+    const timer = setInterval(checkAndDispatchSchedules, 15000);
     return () => clearInterval(timer);
   }, [schoolInfo?.telegramEnabled, schoolInfo?.telegramBotToken, schoolInfo?.telegramChatId]);
 
@@ -1572,6 +1645,7 @@ export const SchoolProvider = ({ children }) => {
     setMeetings([]);
     setSchoolCommittee([]);
     setFundraisingProjects([]);
+    setLeaveRequests([]);
     setTimetable({});
 
     if (isSupabaseConfigured()) {
@@ -1585,6 +1659,7 @@ export const SchoolProvider = ({ children }) => {
         saveAppDataKeyToSupabase('meetings', []),
         saveAppDataKeyToSupabase('school_committee', []),
         saveAppDataKeyToSupabase('fundraising', []),
+        saveAppDataKeyToSupabase('leave_requests', []),
         saveAppDataKeyToSupabase('timetable', {})
       ]);
     }
@@ -1750,6 +1825,28 @@ export const SchoolProvider = ({ children }) => {
         deleteFundraisingProject: (id) => {
           setFundraisingProjects((prev) => prev.filter((p) => p.id !== id));
           showToast('បានលុបគម្រោងប្រមូលថវិកា!', 'info');
+        },
+        leaveRequests,
+        addLeaveRequest: (req) => {
+          const newReq = {
+            ...req,
+            id: req.id || `LVR-${Date.now()}`,
+            createdAt: req.createdAt || new Date().toISOString(),
+            status: req.status || 'pending'
+          };
+          setLeaveRequests((prev) => [newReq, ...prev]);
+          showToast(`បានរក្សាទុកពាក្យសុំច្បាប់របស់ «${newReq.staffNameKh}» ដោយជោគជ័យ!`, 'success');
+          return newReq;
+        },
+        updateLeaveRequest: (id, updates) => {
+          setLeaveRequests((prev) =>
+            prev.map((r) => (r.id === id ? { ...r, ...updates, updatedAt: new Date().toISOString() } : r))
+          );
+          showToast('បានធ្វើបច្ចុប្បន្នភាពពាក្យសុំច្បាប់!', 'success');
+        },
+        deleteLeaveRequest: (id) => {
+          setLeaveRequests((prev) => prev.filter((r) => r.id !== id));
+          showToast('បានលុបពាក្យសុំច្បាប់!', 'info');
         },
         recordStudentContribution: (projectId, studentId, entry) => {
           setFundraisingProjects((prev) =>

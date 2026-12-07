@@ -117,6 +117,7 @@ export const StaffManagement = () => {
     nameKh: '',
     nameEn: '',
     gender: 'ប្រុស',
+    dob: '',
     position: 'គ្រូបង្រៀន',
     phone: '',
     status: 'active',
@@ -170,6 +171,7 @@ export const StaffManagement = () => {
       nameKh: staff.nameKh,
       nameEn: staff.nameEn,
       gender: staff.gender,
+      dob: staff.dob || '',
       position: staff.position,
       phone: staff.phone,
       status: staff.status,
@@ -232,6 +234,7 @@ export const StaffManagement = () => {
       nameKh: '',
       nameEn: '',
       gender: 'ប្រុស',
+      dob: '',
       position: 'គ្រូបង្រៀន',
       phone: '',
       status: 'active',
@@ -1070,6 +1073,27 @@ export const StaffManagement = () => {
 
                 <div className="form-grid-2">
                   <div className="form-group">
+                    <label className="form-label">ថ្ងៃខែឆ្នាំកំណើត</label>
+                    <input
+                      type="date"
+                      className="form-input"
+                      value={formData.dob}
+                      onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">កាលបរិច្ឆេទចូលបម្រើការងារ</label>
+                    <input
+                      type="date"
+                      className="form-input"
+                      value={formData.joinDate}
+                      onChange={(e) => setFormData({ ...formData, joinDate: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-grid-2">
+                  <div className="form-group">
                     <label className="form-label">កម្រិតវប្បធម៌ / គរុកោសល្យ</label>
                     <input
                       type="text"
@@ -1285,6 +1309,7 @@ export const StaffManagement = () => {
                   )
               },
               { label: 'ថ្នាក់ទទួលបន្ទុក៖', value: currentStaff.assignedClass || '-' },
+              { label: 'ថ្ងៃខែឆ្នាំកំណើត៖', value: currentStaff.dob || '-' },
               { label: 'កម្រិតវប្បធម៌/គរុកោសល្យ៖', value: currentStaff.education || 'គរុកោសល្យបឋម' },
               { label: 'កាលបរិច្ឆេទចូលបម្រើការងារ៖', value: currentStaff.joinDate || '2020-01-01' },
               { label: 'ឈ្មោះគណនី (User)៖', value: currentStaff.username || '-', mono: true },

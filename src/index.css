@@ -4139,6 +4139,65 @@ button, input, select, textarea, table, th, td {
     border-radius: 8px;
   }
 
+  .leave-control-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .leave-search-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .leave-filter-pair,
+  .leave-date-pair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .leave-filter-pair .filter-select {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .leave-date-field {
+    flex: 1 1 0;
+    min-width: 130px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .leave-date-field .filter-select {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .leave-date-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .leave-clear-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   .mobile-contact-action-circle {
     width: 32px;
     height: 32px;
@@ -5104,6 +5163,43 @@ input[type="number"] {
     page-break-after: auto !important;
     break-after: auto !important;
     margin-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .leave-control-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .leave-filter-pair,
+  .leave-date-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .leave-date-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .leave-date-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  .leave-clear-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 }
 

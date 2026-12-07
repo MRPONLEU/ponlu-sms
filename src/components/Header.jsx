@@ -34,6 +34,8 @@ export const Header = () => {
         return { title: 'របាយការណ៍', subtitle: 'ទាញយកតារាងកិត្តិយសសិស្សឆ្នើម បញ្ជីពិន្ទុ និងស្ថិតិសាលារៀនជាទម្រង់ PDF' };
       case 'meetings':
         return { title: 'គ្រប់គ្រងការប្រជុំ & លិខិតអញ្ជើញ', subtitle: 'បង្កើតកាលវិភាគប្រជុំ លិខិតអញ្ជើញផ្លូវការ និងស្រង់បញ្ជីវត្តមាន-អវត្តមាន' };
+      case 'leave':
+        return { title: 'ពាក្យសុំច្បាប់', subtitle: 'បង្កើត រក្សាទុក និងបោះពុម្ពពាក្យសុំច្បាប់បុគ្គលិក' };
       case 'fundraising':
         return { title: 'ប្រមូលថវិកា', subtitle: 'គ្រប់គ្រងការប្រមូលថវិកា និងបញ្ជីចំណូល-ចំណាយ' };
       case 'timetable':
@@ -181,6 +183,19 @@ export const Header = () => {
               aria-label="Filter"
             >
               <Filter size={17} />
+            </button>
+          </div>
+        )}
+        {activeTab === 'leave' && (
+          <div className="mobile-header-report-actions">
+            <button
+              type="button"
+              className="mobile-header-plain-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('leave-toolbar-action', { detail: 'filter' }))}
+              title="តម្រង (Filter)"
+              aria-label="Filter"
+            >
+              <Filter size={19} strokeWidth={2.2} />
             </button>
           </div>
         )}

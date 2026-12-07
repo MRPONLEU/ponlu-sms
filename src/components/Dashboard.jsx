@@ -371,6 +371,7 @@ export const Dashboard = () => {
             { id: 'grades', label: 'ពិន្ទុ & ចំណាត់ថ្នាក់', icon: Award, bg: '#fef2f2', color: '#dc2626' },
             { id: 'reports', label: 'របាយការណ៍', icon: FileSpreadsheet, bg: '#eef2ff', color: '#4f46e5' },
             { id: 'meetings', label: 'ការប្រជុំ', icon: ClipboardList, bg: '#f0fdfa', color: '#0d9488' },
+            { id: 'leave', label: 'សុំច្បាប់', icon: FileText, bg: '#f0fdfa', color: '#0f766e' },
             { id: 'fundraising', label: 'ប្រមូលថវិកា', icon: Wallet, bg: '#fdf2f8', color: '#db2777' },
             { id: 'timetable', label: 'កាលវិភាគ', icon: Calendar, bg: '#ecfeff', color: '#0891b2' },
             { id: 'announcements', label: 'ជូនដំណឹង', icon: Bell, bg: '#fffbeb', color: '#d97706', badge: unreadAnnouncementsCount },

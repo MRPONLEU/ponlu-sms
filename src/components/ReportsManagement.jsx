@@ -331,6 +331,74 @@ export const ReportsManagement = () => {
   const setSelectedClassId = setSharedClassId;
   const selectedMonth = sharedMonth || 'មករា';
   const setSelectedMonth = setSharedMonth;
+
+  // Per-class persisted report settings helper
+  const REPORT_SETTINGS_BY_CLASS_KEY = 'sms_report_settings_by_class_v1';
+  const activeSettingsClassRef = useRef(selectedClassId);
+
+  const readAllClassSettings = () => {
+    try {
+      const raw = localStorage.getItem(REPORT_SETTINGS_BY_CLASS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {}
+    return {};
+  };
+
+  const readClassSetting = (classId, key, fallback, parseFn) => {
+    const cid = classId || 'default';
+    const all = readAllClassSettings();
+    const clsMap = all[cid];
+    if (clsMap && Object.prototype.hasOwnProperty.call(clsMap, key)) {
+      const val = clsMap[key];
+      return parseFn ? parseFn(val) : val;
+    }
+    try {
+      const legacy = localStorage.getItem(key);
+      if (legacy !== null) {
+        return parseFn ? parseFn(legacy) : legacy;
+      }
+    } catch {}
+    return fallback;
+  };
+
+  const writeClassSettings = (classId, partialMap) => {
+    try {
+      const cid = classId || 'default';
+      const all = readAllClassSettings();
+      all[cid] = { ...(all[cid] || {}), ...partialMap };
+      localStorage.setItem(REPORT_SETTINGS_BY_CLASS_KEY, JSON.stringify(all));
+    } catch {}
+  };
+
+  const parseJsonSafe = (v, fb) => {
+    if (v && typeof v === 'object') return v;
+    try {
+      return typeof v === 'string' ? JSON.parse(v) : fb;
+    } catch {
+      return fb;
+    }
+  };
+
+  const parseBoolSafe = (v, fb) => {
+    if (typeof v === 'boolean') return v;
+    if (v === 'true') return true;
+    if (v === 'false') return false;
+    return fb;
+  };
+
+  const parseIntClamped = (v, min, max, fb) => {
+    const n = typeof v === 'number' ? v : parseInt(v, 10);
+    return !Number.isNaN(n) && n >= min && n <= max ? n : fb;
+  };
+
+  // When "All Classes" is selected, resolve each class's own saved setting instead of one shared setting
+  const getEffectiveSetting = (classId, key, fallbackState, parseFn) => {
+    if (selectedClassId !== 'all' || !classId || classId === 'all') return fallbackState;
+    return readClassSetting(classId, key, fallbackState, parseFn);
+  };
   const [isAttendanceImportOpen, setIsAttendanceImportOpen] = useState(false);
   const [periodFilterType, setPeriodFilterType] = useState('monthly'); // 'monthly' | 'semester' | 'annual'
   const [selectedSemester, setSelectedSemester] = useState('1'); // '1' | '2'
@@ -366,40 +434,26 @@ export const ReportsManagement = () => {
     : periodShortTag;
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [certMode, setCertMode] = useState('single'); // 'single' | 'top5' | 'all'
-  const [certFrameStyle, setCertFrameStyle] = useState(() => {
-    try {
-      const savedStyle = localStorage.getItem('sms_cert_frame_style');
-      if (savedStyle === 'official' || savedStyle === 'drive') return savedStyle;
-    } catch {}
-    return 'official';
-  });
+  const [certFrameStyle, setCertFrameStyle] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_cert_frame_style', 'official', (v) =>
+      v === 'official' || v === 'drive' ? v : 'official'
+    )
+  );
 
-  const [selectedCertDriveFrame, setSelectedCertDriveFrame] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_cert_drive_frame');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [selectedCertDriveFrame, setSelectedCertDriveFrame] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_cert_drive_frame', null, (v) => parseJsonSafe(v, null))
+  );
 
   // Honor Roll (តារាងកិត្តិយស) dedicated frame state + Google Drive frames
-  const [honorsFrameStyle, setHonorsFrameStyle] = useState(() => {
-    try {
-      const savedStyle = localStorage.getItem('sms_honors_frame_style');
-      if (savedStyle) return savedStyle;
-    } catch {}
-    return 'none';
-  });
+  const [honorsFrameStyle, setHonorsFrameStyle] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_honors_frame_style', 'none', (v) =>
+      typeof v === 'string' && v ? v : 'none'
+    )
+  );
 
-  const [selectedHonorsDriveFrame, setSelectedHonorsDriveFrame] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_honors_drive_frame');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [selectedHonorsDriveFrame, setSelectedHonorsDriveFrame] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_honors_drive_frame', null, (v) => parseJsonSafe(v, null))
+  );
 
   const [driveFrames, setDriveFrames] = useState([]);
   const [isLoadingDriveFrames, setIsLoadingDriveFrames] = useState(false);
@@ -409,21 +463,14 @@ export const ReportsManagement = () => {
   const [isLoadingCertDriveFrames, setIsLoadingCertDriveFrames] = useState(false);
   const [certDriveFramesError, setCertDriveFramesError] = useState('');
 
-  const [classMgmtFrameStyle, setClassMgmtFrameStyle] = useState(() => {
-    try {
-      return localStorage.getItem('sms_class_mgmt_frame_style') || 'none';
-    } catch {
-      return 'none';
-    }
-  });
-  const [selectedClassMgmtDriveFrame, setSelectedClassMgmtDriveFrame] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_class_mgmt_drive_frame');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [classMgmtFrameStyle, setClassMgmtFrameStyle] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_class_mgmt_frame_style', 'none', (v) =>
+      typeof v === 'string' && v ? v : 'none'
+    )
+  );
+  const [selectedClassMgmtDriveFrame, setSelectedClassMgmtDriveFrame] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_class_mgmt_drive_frame', null, (v) => parseJsonSafe(v, null))
+  );
   const [classMgmtDriveFrames, setClassMgmtDriveFrames] = useState([]);
   const [isLoadingClassMgmtDriveFrames, setIsLoadingClassMgmtDriveFrames] = useState(false);
   const [classMgmtDriveFramesError, setClassMgmtDriveFramesError] = useState('');
@@ -516,27 +563,16 @@ export const ReportsManagement = () => {
   }, [loadDriveFrames, loadCertDriveFrames, loadClassMgmtDriveFrames]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_honors_frame_style', honorsFrameStyle);
-      if (selectedHonorsDriveFrame) {
-        localStorage.setItem('sms_honors_drive_frame', JSON.stringify(selectedHonorsDriveFrame));
-      } else {
-        localStorage.removeItem('sms_honors_drive_frame');
-      }
-      localStorage.setItem('sms_cert_frame_style', certFrameStyle);
-      if (selectedCertDriveFrame) {
-        localStorage.setItem('sms_cert_drive_frame', JSON.stringify(selectedCertDriveFrame));
-      } else {
-        localStorage.removeItem('sms_cert_drive_frame');
-      }
-      localStorage.setItem('sms_class_mgmt_frame_style', classMgmtFrameStyle);
-      if (selectedClassMgmtDriveFrame) {
-        localStorage.setItem('sms_class_mgmt_drive_frame', JSON.stringify(selectedClassMgmtDriveFrame));
-      } else {
-        localStorage.removeItem('sms_class_mgmt_drive_frame');
-      }
-    } catch {}
-  }, [honorsFrameStyle, selectedHonorsDriveFrame, certFrameStyle, selectedCertDriveFrame, classMgmtFrameStyle, selectedClassMgmtDriveFrame]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, {
+      sms_honors_frame_style: honorsFrameStyle,
+      sms_honors_drive_frame: selectedHonorsDriveFrame || null,
+      sms_cert_frame_style: certFrameStyle,
+      sms_cert_drive_frame: selectedCertDriveFrame || null,
+      sms_class_mgmt_frame_style: classMgmtFrameStyle,
+      sms_class_mgmt_drive_frame: selectedClassMgmtDriveFrame || null
+    });
+  }, [selectedClassId, honorsFrameStyle, selectedHonorsDriveFrame, certFrameStyle, selectedCertDriveFrame, classMgmtFrameStyle, selectedClassMgmtDriveFrame]);
 
   useEffect(() => {
     if (templates?.certificate?.frameStyle && certFrameStyle !== 'drive') {
@@ -546,27 +582,24 @@ export const ReportsManagement = () => {
   const [idCardMode, setIdCardMode] = useState('single'); // 'single' | 'all'
   const [trackingBookMode, setTrackingBookMode] = useState('single'); // 'single' | 'all'
   const [transcriptMode, setTranscriptMode] = useState('single'); // 'single' | 'all'
-  const [trackingPaperSize, setTrackingPaperSize] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_tracking_paper_size');
-      if (saved === 'a4' || saved === 'a5') return saved;
-    } catch {}
-    return 'a4';
-  });
-  const [trackingPrintSide, setTrackingPrintSide] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_tracking_print_side');
-      if (saved === 'both' || saved === 'front' || saved === 'back') return saved;
-    } catch {}
-    return 'both';
-  });
+  const [trackingPaperSize, setTrackingPaperSize] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_tracking_paper_size', 'a4', (v) =>
+      v === 'a4' || v === 'a5' ? v : 'a4'
+    )
+  );
+  const [trackingPrintSide, setTrackingPrintSide] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_tracking_print_side', 'both', (v) =>
+      v === 'both' || v === 'front' || v === 'back' ? v : 'both'
+    )
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_tracking_paper_size', trackingPaperSize);
-      localStorage.setItem('sms_tracking_print_side', trackingPrintSide);
-    } catch {}
-  }, [trackingPaperSize, trackingPrintSide]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, {
+      sms_tracking_paper_size: trackingPaperSize,
+      sms_tracking_print_side: trackingPrintSide
+    });
+  }, [selectedClassId, trackingPaperSize, trackingPrintSide]);
   const [showMobileFilters, setShowMobileFilters] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -581,81 +614,41 @@ export const ReportsManagement = () => {
   const [customPhotos, setCustomPhotos] = useState({});
 
   // Dynamic row & header heights for monthly grade report table (user adjustable)
-  const [tableRowHeight, setTableRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_grade_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 16 && val <= 40) return val;
-      }
-    } catch {
-      // ignore
-    }
-    return 22;
-  });
+  const [tableRowHeight, setTableRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_grade_row_height', 22, (v) => parseIntClamped(v, 16, 40, 22))
+  );
 
   // Dynamic row height for Tracking Book table (default 22px as requested by user)
-  const [trackingTableRowHeight, setTrackingTableRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_tracking_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 16 && val <= 40) return val;
-      }
-    } catch {
-      // ignore
-    }
-    return 22;
-  });
+  const [trackingTableRowHeight, setTrackingTableRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_tracking_row_height', 22, (v) => parseIntClamped(v, 16, 40, 22))
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_tracking_row_height', trackingTableRowHeight.toString());
-    } catch {
-      // ignore
-    }
-  }, [trackingTableRowHeight]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_tracking_row_height: trackingTableRowHeight });
+  }, [selectedClassId, trackingTableRowHeight]);
 
   // Dynamic row height for Monthly Attendance Matrix table (user adjustable, default 20px)
-  const [matrixTableRowHeight, setMatrixTableRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_matrix_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 16 && val <= 40) return val;
-      }
-    } catch {
-      // ignore
-    }
-    return 20;
-  });
+  const [matrixTableRowHeight, setMatrixTableRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_matrix_row_height', 20, (v) => parseIntClamped(v, 16, 40, 20))
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_matrix_row_height', matrixTableRowHeight.toString());
-    } catch {
-      // ignore
-    }
-  }, [matrixTableRowHeight]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_matrix_row_height: matrixTableRowHeight });
+  }, [selectedClassId, matrixTableRowHeight]);
 
   // Tracking Book table layout: 'score_grade' (default: ល.រ, មុខវិជ្ជា, ពិន្ទុ, និទ្ទេស, ផ្សេងៗ) or 'evaluation' (ល្អ, ល្អបង្គួរ, មធ្យម, ខ្សោយ, ផ្សេងៗ)
-  const [trackingTableLayout, setTrackingTableLayout] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_tracking_table_layout');
-      if (saved === 'evaluation' || saved === 'score_grade') return saved;
-    } catch {
-      // ignore
-    }
-    return 'score_grade';
-  });
+  const [trackingTableLayout, setTrackingTableLayout] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_tracking_table_layout', 'score_grade', (v) =>
+      v === 'evaluation' || v === 'score_grade' ? v : 'score_grade'
+    )
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_tracking_table_layout', trackingTableLayout);
-    } catch {
-      // ignore
-    }
-  }, [trackingTableLayout]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_tracking_table_layout: trackingTableLayout });
+  }, [selectedClassId, trackingTableLayout]);
 
   // Book Borrowing List (បញ្ជីសិស្សខ្ចីសៀវភៅ) state
   const DEFAULT_BOOK_BORROWING_COLUMNS = [
@@ -666,16 +659,12 @@ export const ReportsManagement = () => {
     'ភាសាអង់គ្លេស'
   ];
 
-  const [bookBorrowingColumns, setBookBorrowingColumns] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_book_borrowing_columns');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return DEFAULT_BOOK_BORROWING_COLUMNS;
-  });
+  const [bookBorrowingColumns, setBookBorrowingColumns] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_book_borrowing_columns', DEFAULT_BOOK_BORROWING_COLUMNS, (v) => {
+      const parsed = parseJsonSafe(v, null);
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_BOOK_BORROWING_COLUMNS;
+    })
+  );
 
   const BOOK_CONDITION_TYPES = [
     { id: 'new', label: 'ថ្មី', color: '#15803d' },
@@ -683,16 +672,9 @@ export const ReportsManagement = () => {
     { id: 'old', label: 'ចាស់', color: '#b45309' }
   ];
 
-  const [bookBorrowingRowHeight, setBookBorrowingRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_book_borrowing_row_height_v2');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 20 && val <= 60) return val;
-      }
-    } catch {}
-    return 40;
-  });
+  const [bookBorrowingRowHeight, setBookBorrowingRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_book_borrowing_row_height_v2', 40, (v) => parseIntClamped(v, 20, 60, 40))
+  );
 
   const [bookBorrowingMarks, setBookBorrowingMarks] = useState(() => {
     try {
@@ -715,13 +697,17 @@ export const ReportsManagement = () => {
   const [newBookColName, setNewBookColName] = useState('');
 
   useEffect(() => {
+    if (activeSettingsClassRef.current === selectedClassId) {
+      writeClassSettings(selectedClassId, {
+        sms_book_borrowing_columns: bookBorrowingColumns,
+        sms_book_borrowing_row_height_v2: bookBorrowingRowHeight
+      });
+    }
     try {
-      localStorage.setItem('sms_book_borrowing_columns', JSON.stringify(bookBorrowingColumns));
-      localStorage.setItem('sms_book_borrowing_row_height_v2', bookBorrowingRowHeight.toString());
       localStorage.setItem('sms_book_borrowing_marks', JSON.stringify(bookBorrowingMarks));
       localStorage.setItem('sms_book_borrowing_notes', JSON.stringify(bookBorrowingNotes));
     } catch {}
-  }, [bookBorrowingColumns, bookBorrowingRowHeight, bookBorrowingMarks, bookBorrowingNotes]);
+  }, [selectedClassId, bookBorrowingColumns, bookBorrowingRowHeight, bookBorrowingMarks, bookBorrowingNotes]);
 
   const setBookBorrowingCondition = (studentId, colIndex, conditionId) => {
     if (!studentId) return;
@@ -747,16 +733,9 @@ export const ReportsManagement = () => {
     { name: 'ធុងសំរាម', qty: '០១', note: '' }
   ];
 
-  const [inventoryRowHeight, setInventoryRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_inventory_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 22 && val <= 50) return val;
-      }
-    } catch {}
-    return 32;
-  });
+  const [inventoryRowHeight, setInventoryRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_inventory_row_height', 32, (v) => parseIntClamped(v, 22, 50, 32))
+  );
 
   const [inventoryByClass, setInventoryByClass] = useState(() => {
     try {
@@ -767,11 +746,13 @@ export const ReportsManagement = () => {
   });
 
   useEffect(() => {
+    if (activeSettingsClassRef.current === selectedClassId) {
+      writeClassSettings(selectedClassId, { sms_inventory_row_height: inventoryRowHeight });
+    }
     try {
-      localStorage.setItem('sms_inventory_row_height', inventoryRowHeight.toString());
       localStorage.setItem('sms_classroom_inventory_v2', JSON.stringify(inventoryByClass));
     } catch {}
-  }, [inventoryRowHeight, inventoryByClass]);
+  }, [selectedClassId, inventoryRowHeight, inventoryByClass]);
 
   const getInventoryRows = useCallback(
     (classId) => {
@@ -927,61 +908,38 @@ export const ReportsManagement = () => {
   const [newHolidayDay, setNewHolidayDay] = useState(1);
   const [newHolidayName, setNewHolidayName] = useState('');
 
-  const [tableHeaderHeight, setTableHeaderHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_grade_header_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 60 && val <= 250) return val;
-      }
-    } catch {
-      // ignore
-    }
-    return 115;
-  });
+  const [tableHeaderHeight, setTableHeaderHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_grade_header_height', 115, (v) => parseIntClamped(v, 60, 250, 115))
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_grade_row_height', tableRowHeight.toString());
-    } catch {
-      // ignore
-    }
-  }, [tableRowHeight]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_grade_row_height: tableRowHeight });
+  }, [selectedClassId, tableRowHeight]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_grade_header_height', tableHeaderHeight.toString());
-    } catch {
-      // ignore
-    }
-  }, [tableHeaderHeight]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_grade_header_height: tableHeaderHeight });
+  }, [selectedClassId, tableHeaderHeight]);
 
   const headerFontSize = tableHeaderHeight >= 140 ? '12px' : (tableHeaderHeight <= 85 ? '10px' : '11px');
 
   // Show subject groups on monthly grade report table header (ភាសាខ្មែរ, គណិតវិទ្យា, វិទ្យាសាស្ត្រ, សិក្សាសង្គម, ...)
-  const [showSubjectGroups, setShowSubjectGroups] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_grade_show_subject_groups');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [showSubjectGroups, setShowSubjectGroups] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_grade_show_subject_groups', true, (v) => parseBoolSafe(v, true))
+  );
 
   // Sort order for 2-column grade report: 'name' (by student name) or 'roll' (by roll number)
-  const [twoColSortBy, setTwoColSortBy] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_two_col_sort');
-      if (saved === 'name' || saved === 'roll' || saved === 'rank') return saved;
-    } catch {}
-    return 'name';
-  });
+  const [twoColSortBy, setTwoColSortBy] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_two_col_sort', 'name', (v) =>
+      v === 'name' || v === 'roll' || v === 'rank' ? v : 'name'
+    )
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_two_col_sort', twoColSortBy);
-    } catch {}
-  }, [twoColSortBy]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_two_col_sort: twoColSortBy });
+  }, [selectedClassId, twoColSortBy]);
 
   // Per-report & per-month auto calendar date settings (persisted in localStorage)
   const REPORT_DATE_LABELS = {
@@ -1010,13 +968,10 @@ export const ReportsManagement = () => {
   const defaultCertLunarDate = getKhmerLunarDate(todayISO).formatted;
   const defaultCertSolarDate = getKhmerSolarDate(todayISO, schoolInfo.village || 'បុស្សធំ');
 
-  const [reportDatesByKey, setReportDatesByKey] = useState(() => {
+  const loadReportDatesForClass = (cid) => {
+    const parsed = readClassSetting(cid, 'sms_report_dates_by_key', null, (v) => parseJsonSafe(v, null));
+    if (parsed && typeof parsed === 'object') return parsed;
     try {
-      const saved = localStorage.getItem('sms_report_dates_by_key');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object') return parsed;
-      }
       const legacyIso = localStorage.getItem('sms_cert_date_iso');
       const legacyLunar = localStorage.getItem('sms_cert_lunar_date_v2');
       const legacySolar = localStorage.getItem('sms_cert_solar_date_v2');
@@ -1031,10 +986,17 @@ export const ReportsManagement = () => {
       }
     } catch {}
     return {};
-  });
+  };
 
-  const getReportDates = (type = reportType, month = activeDatePeriodKey) => {
-    const entry = reportDatesByKey[getReportDateKey(type, month)];
+  const [reportDatesByKey, setReportDatesByKey] = useState(() => loadReportDatesForClass(selectedClassId));
+
+  const getReportDates = (type = reportType, month = activeDatePeriodKey, classId = null) => {
+    const key = getReportDateKey(type, month);
+    const sourceMap =
+      selectedClassId === 'all' && classId && classId !== 'all'
+        ? loadReportDatesForClass(classId)
+        : reportDatesByKey;
+    const entry = sourceMap?.[key];
     if (entry) {
       return {
         iso: entry.iso || todayISO,
@@ -1077,121 +1039,176 @@ export const ReportsManagement = () => {
     );
   };
 
-  const [certShowStampAndName, setCertShowStampAndName] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_cert_show_stamp_name');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [certShowStampAndName, setCertShowStampAndName] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_cert_show_stamp_name', true, (v) => parseBoolSafe(v, true))
+  );
 
-  const [certShowPhoto, setCertShowPhoto] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_cert_show_photo');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [certShowPhoto, setCertShowPhoto] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_cert_show_photo', true, (v) => parseBoolSafe(v, true))
+  );
 
   // Branch Committee footer visibility & page-break checkboxes
-  const [committeeShowStamp, setCommitteeShowStamp] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_committee_show_stamp');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [committeeShowStamp, setCommitteeShowStamp] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_committee_show_stamp', true, (v) => parseBoolSafe(v, true))
+  );
 
-  const [committeeShowNames, setCommitteeShowNames] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_committee_show_names');
-      return saved !== null ? saved === 'true' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [committeeShowNames, setCommitteeShowNames] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_committee_show_names', true, (v) => parseBoolSafe(v, true))
+  );
 
-  const [committeeBreakFooterPage, setCommitteeBreakFooterPage] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_committee_break_footer');
-      return saved !== null ? saved === 'true' : false;
-    } catch {
-      return false;
-    }
-  });
+  const [committeeBreakFooterPage, setCommitteeBreakFooterPage] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_committee_break_footer', false, (v) => parseBoolSafe(v, false))
+  );
 
   // Student Biodata table row height (22..60px) & paper size ('a4' | 'a3')
-  const [biodataRowHeight, setBiodataRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_biodata_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 22 && val <= 60) return val;
-      }
-    } catch {}
-    return 30;
-  });
+  const [biodataRowHeight, setBiodataRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_biodata_row_height', 30, (v) => parseIntClamped(v, 22, 60, 30))
+  );
 
-  const [biodataPaperSize, setBiodataPaperSize] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_biodata_paper_size');
-      if (saved === 'a3' || saved === 'a4') return saved;
-    } catch {}
-    return 'a4';
-  });
+  const [biodataPaperSize, setBiodataPaperSize] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_biodata_paper_size', 'a4', (v) =>
+      v === 'a3' || v === 'a4' ? v : 'a4'
+    )
+  );
 
   // Age Breakdown report settings (reference year & table row height)
-  const [ageReferenceYear, setAgeReferenceYear] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_age_reference_year');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 2020 && val <= 2035) return val;
-      }
-    } catch {}
-    return 2026;
-  });
+  const [ageReferenceYear, setAgeReferenceYear] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_age_reference_year', 2026, (v) => parseIntClamped(v, 2020, 2035, 2026))
+  );
 
-  const [ageTableRowHeight, setAgeTableRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_age_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 24 && val <= 56) return val;
-      }
-    } catch {}
-    return 36;
-  });
+  const [ageTableRowHeight, setAgeTableRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_age_row_height', 36, (v) => parseIntClamped(v, 24, 56, 36))
+  );
 
-  const [gradeMentionRowHeight, setGradeMentionRowHeight] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sms_grade_mention_row_height');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 24 && val <= 56) return val;
-      }
-    } catch {}
-    return 36;
-  });
+  const [gradeMentionRowHeight, setGradeMentionRowHeight] = useState(() =>
+    readClassSetting(selectedClassId, 'sms_grade_mention_row_height', 36, (v) => parseIntClamped(v, 24, 56, 36))
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_report_dates_by_key', JSON.stringify(reportDatesByKey));
-      localStorage.setItem('sms_cert_show_stamp_name', certShowStampAndName.toString());
-      localStorage.setItem('sms_cert_show_photo', certShowPhoto.toString());
-      localStorage.setItem('sms_committee_show_stamp', committeeShowStamp.toString());
-      localStorage.setItem('sms_committee_show_names', committeeShowNames.toString());
-      localStorage.setItem('sms_committee_break_footer', committeeBreakFooterPage.toString());
-      localStorage.setItem('sms_biodata_row_height', biodataRowHeight.toString());
-      localStorage.setItem('sms_biodata_paper_size', biodataPaperSize);
-      localStorage.setItem('sms_age_reference_year', ageReferenceYear.toString());
-      localStorage.setItem('sms_age_row_height', ageTableRowHeight.toString());
-      localStorage.setItem('sms_grade_mention_row_height', gradeMentionRowHeight.toString());
-    } catch {}
-  }, [reportDatesByKey, certShowStampAndName, certShowPhoto, committeeShowStamp, committeeShowNames, committeeBreakFooterPage, biodataRowHeight, biodataPaperSize, ageReferenceYear, ageTableRowHeight, gradeMentionRowHeight]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, {
+      sms_report_dates_by_key: reportDatesByKey,
+      sms_cert_show_stamp_name: certShowStampAndName,
+      sms_cert_show_photo: certShowPhoto,
+      sms_committee_show_stamp: committeeShowStamp,
+      sms_committee_show_names: committeeShowNames,
+      sms_committee_break_footer: committeeBreakFooterPage,
+      sms_biodata_row_height: biodataRowHeight,
+      sms_biodata_paper_size: biodataPaperSize,
+      sms_age_reference_year: ageReferenceYear,
+      sms_age_row_height: ageTableRowHeight,
+      sms_grade_mention_row_height: gradeMentionRowHeight
+    });
+  }, [selectedClassId, reportDatesByKey, certShowStampAndName, certShowPhoto, committeeShowStamp, committeeShowNames, committeeBreakFooterPage, biodataRowHeight, biodataPaperSize, ageReferenceYear, ageTableRowHeight, gradeMentionRowHeight]);
+
+  // Reload all per-class report settings whenever selectedClassId changes
+  useEffect(() => {
+    setCertFrameStyle(
+      readClassSetting(selectedClassId, 'sms_cert_frame_style', 'official', (v) =>
+        v === 'official' || v === 'drive' ? v : 'official'
+      )
+    );
+    setSelectedCertDriveFrame(
+      readClassSetting(selectedClassId, 'sms_cert_drive_frame', null, (v) => parseJsonSafe(v, null))
+    );
+    setHonorsFrameStyle(
+      readClassSetting(selectedClassId, 'sms_honors_frame_style', 'none', (v) =>
+        typeof v === 'string' && v ? v : 'none'
+      )
+    );
+    setSelectedHonorsDriveFrame(
+      readClassSetting(selectedClassId, 'sms_honors_drive_frame', null, (v) => parseJsonSafe(v, null))
+    );
+    setClassMgmtFrameStyle(
+      readClassSetting(selectedClassId, 'sms_class_mgmt_frame_style', 'none', (v) =>
+        typeof v === 'string' && v ? v : 'none'
+      )
+    );
+    setSelectedClassMgmtDriveFrame(
+      readClassSetting(selectedClassId, 'sms_class_mgmt_drive_frame', null, (v) => parseJsonSafe(v, null))
+    );
+    setTrackingPaperSize(
+      readClassSetting(selectedClassId, 'sms_tracking_paper_size', 'a4', (v) =>
+        v === 'a4' || v === 'a5' ? v : 'a4'
+      )
+    );
+    setTrackingPrintSide(
+      readClassSetting(selectedClassId, 'sms_tracking_print_side', 'both', (v) =>
+        v === 'both' || v === 'front' || v === 'back' ? v : 'both'
+      )
+    );
+    setTableRowHeight(
+      readClassSetting(selectedClassId, 'sms_grade_row_height', 22, (v) => parseIntClamped(v, 16, 40, 22))
+    );
+    setTrackingTableRowHeight(
+      readClassSetting(selectedClassId, 'sms_tracking_row_height', 22, (v) => parseIntClamped(v, 16, 40, 22))
+    );
+    setMatrixTableRowHeight(
+      readClassSetting(selectedClassId, 'sms_matrix_row_height', 20, (v) => parseIntClamped(v, 16, 40, 20))
+    );
+    setTrackingTableLayout(
+      readClassSetting(selectedClassId, 'sms_tracking_table_layout', 'score_grade', (v) =>
+        v === 'evaluation' || v === 'score_grade' ? v : 'score_grade'
+      )
+    );
+    setBookBorrowingColumns(
+      readClassSetting(selectedClassId, 'sms_book_borrowing_columns', DEFAULT_BOOK_BORROWING_COLUMNS, (v) => {
+        const parsed = parseJsonSafe(v, null);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_BOOK_BORROWING_COLUMNS;
+      })
+    );
+    setBookBorrowingRowHeight(
+      readClassSetting(selectedClassId, 'sms_book_borrowing_row_height_v2', 40, (v) => parseIntClamped(v, 20, 60, 40))
+    );
+    setInventoryRowHeight(
+      readClassSetting(selectedClassId, 'sms_inventory_row_height', 32, (v) => parseIntClamped(v, 22, 50, 32))
+    );
+    setTableHeaderHeight(
+      readClassSetting(selectedClassId, 'sms_grade_header_height', 115, (v) => parseIntClamped(v, 60, 250, 115))
+    );
+    setShowSubjectGroups(
+      readClassSetting(selectedClassId, 'sms_grade_show_subject_groups', true, (v) => parseBoolSafe(v, true))
+    );
+    setTwoColSortBy(
+      readClassSetting(selectedClassId, 'sms_two_col_sort', 'name', (v) =>
+        v === 'name' || v === 'roll' || v === 'rank' ? v : 'name'
+      )
+    );
+    setReportDatesByKey(loadReportDatesForClass(selectedClassId));
+    setCertShowStampAndName(
+      readClassSetting(selectedClassId, 'sms_cert_show_stamp_name', true, (v) => parseBoolSafe(v, true))
+    );
+    setCertShowPhoto(
+      readClassSetting(selectedClassId, 'sms_cert_show_photo', true, (v) => parseBoolSafe(v, true))
+    );
+    setCommitteeShowStamp(
+      readClassSetting(selectedClassId, 'sms_committee_show_stamp', true, (v) => parseBoolSafe(v, true))
+    );
+    setCommitteeShowNames(
+      readClassSetting(selectedClassId, 'sms_committee_show_names', true, (v) => parseBoolSafe(v, true))
+    );
+    setCommitteeBreakFooterPage(
+      readClassSetting(selectedClassId, 'sms_committee_break_footer', false, (v) => parseBoolSafe(v, false))
+    );
+    setBiodataRowHeight(
+      readClassSetting(selectedClassId, 'sms_biodata_row_height', 30, (v) => parseIntClamped(v, 22, 60, 30))
+    );
+    setBiodataPaperSize(
+      readClassSetting(selectedClassId, 'sms_biodata_paper_size', 'a4', (v) =>
+        v === 'a3' || v === 'a4' ? v : 'a4'
+      )
+    );
+    setAgeReferenceYear(
+      readClassSetting(selectedClassId, 'sms_age_reference_year', 2026, (v) => parseIntClamped(v, 2020, 2035, 2026))
+    );
+    setAgeTableRowHeight(
+      readClassSetting(selectedClassId, 'sms_age_row_height', 36, (v) => parseIntClamped(v, 24, 56, 36))
+    );
+    setGradeMentionRowHeight(
+      readClassSetting(selectedClassId, 'sms_grade_mention_row_height', 36, (v) => parseIntClamped(v, 24, 56, 36))
+    );
+    activeSettingsClassRef.current = selectedClassId;
+  }, [selectedClassId]);
 
   // Unified Settings Modal (Directly adapts to active Report Type)
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -1246,21 +1263,21 @@ export const ReportsManagement = () => {
   };
 
   const handleConfirmSettings = () => {
-    try {
-      localStorage.setItem('sms_grade_row_height', tableRowHeight.toString());
-      localStorage.setItem('sms_matrix_row_height', matrixTableRowHeight.toString());
-      localStorage.setItem('sms_tracking_row_height', trackingTableRowHeight.toString());
-      localStorage.setItem('sms_grade_header_height', tableHeaderHeight.toString());
-      localStorage.setItem('sms_tracking_table_layout', trackingTableLayout);
-      localStorage.setItem('sms_grade_show_subject_groups', showSubjectGroups.toString());
-      localStorage.setItem('sms_two_col_sort', twoColSortBy);
-      localStorage.setItem('sms_report_dates_by_key', JSON.stringify(reportDatesByKey));
-      localStorage.setItem('sms_cert_show_stamp_name', certShowStampAndName.toString());
-      localStorage.setItem('sms_cert_show_photo', certShowPhoto.toString());
-      localStorage.setItem('sms_biodata_row_height', biodataRowHeight.toString());
-      localStorage.setItem('sms_biodata_paper_size', biodataPaperSize);
-      localStorage.setItem('sms_grade_mention_row_height', gradeMentionRowHeight.toString());
-    } catch {}
+    writeClassSettings(selectedClassId, {
+      sms_grade_row_height: tableRowHeight,
+      sms_matrix_row_height: matrixTableRowHeight,
+      sms_tracking_row_height: trackingTableRowHeight,
+      sms_grade_header_height: tableHeaderHeight,
+      sms_tracking_table_layout: trackingTableLayout,
+      sms_grade_show_subject_groups: showSubjectGroups,
+      sms_two_col_sort: twoColSortBy,
+      sms_report_dates_by_key: reportDatesByKey,
+      sms_cert_show_stamp_name: certShowStampAndName,
+      sms_cert_show_photo: certShowPhoto,
+      sms_biodata_row_height: biodataRowHeight,
+      sms_biodata_paper_size: biodataPaperSize,
+      sms_grade_mention_row_height: gradeMentionRowHeight
+    });
 
     const tabNames = {
       honors: 'តារាងកិត្តិយស',
@@ -1809,10 +1826,10 @@ export const ReportsManagement = () => {
 
         <div style={{ width: '260px', textAlign: 'center' }}>
           <div style={{ fontSize: '12px', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
-            {getReportDates(dateKey).lunar}
+            {getReportDates(dateKey, activeDatePeriodKey, cls?.id).lunar}
           </div>
           <div style={{ fontSize: '12px', marginTop: '4px', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
-            {getReportDates(dateKey).solar}
+            {getReportDates(dateKey, activeDatePeriodKey, cls?.id).solar}
           </div>
           <div style={{ fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif", fontSize: '12.5px', fontWeight: 'normal', marginTop: '4px', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
             {rightTitle}
@@ -1951,12 +1968,9 @@ export const ReportsManagement = () => {
   );
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sms_grade_show_subject_groups', showSubjectGroups.toString());
-    } catch {
-      // ignore
-    }
-  }, [showSubjectGroups]);
+    if (activeSettingsClassRef.current !== selectedClassId) return;
+    writeClassSettings(selectedClassId, { sms_grade_show_subject_groups: showSubjectGroups });
+  }, [selectedClassId, showSubjectGroups]);
 
   const reportRef = useRef(null);
   const scrollContainerRef = useRef(null);
@@ -2679,13 +2693,19 @@ export const ReportsManagement = () => {
     const theadHeight = 112;
     const footerReserve = 175;
     const pageHeightPx = 1045; // 297mm minus 20mm vertical padding
-    const singlePageLimit = Math.max(8, Math.floor((pageHeightPx - headerReserve - theadHeight - footerReserve) / bookBorrowingRowHeight));
-    const firstPageLimit = Math.max(10, Math.floor((pageHeightPx - headerReserve - theadHeight) / bookBorrowingRowHeight));
-    const middlePageLimit = Math.max(12, Math.floor((pageHeightPx - theadHeight - 16) / bookBorrowingRowHeight));
-    const lastPageLimit = Math.max(8, Math.floor((pageHeightPx - theadHeight - footerReserve - 16) / bookBorrowingRowHeight));
 
     const allPages = [];
     targetClasses.forEach((cls, classIdx) => {
+      const clsRowH = getEffectiveSetting(
+        cls.id,
+        'sms_book_borrowing_row_height_v2',
+        bookBorrowingRowHeight,
+        (v) => parseIntClamped(v, 20, 60, 40)
+      );
+      const singlePageLimit = Math.max(8, Math.floor((pageHeightPx - headerReserve - theadHeight - footerReserve) / clsRowH));
+      const firstPageLimit = Math.max(10, Math.floor((pageHeightPx - headerReserve - theadHeight) / clsRowH));
+      const middlePageLimit = Math.max(12, Math.floor((pageHeightPx - theadHeight - 16) / clsRowH));
+      const lastPageLimit = Math.max(8, Math.floor((pageHeightPx - theadHeight - footerReserve - 16) / clsRowH));
       const clsStudents = studentList
         .filter((st) => st.classId === cls.id || st.className === cls.name)
         .sort((a, b) => (a.nameKh || '').localeCompare(b.nameKh || '', 'km'));
@@ -2748,13 +2768,19 @@ export const ReportsManagement = () => {
     const theadHeight = 36;
     const footerReserve = 175;
     const pageHeightPx = 1045;
-    const singlePageLimit = Math.max(8, Math.floor((pageHeightPx - headerReserve - theadHeight - footerReserve) / inventoryRowHeight));
-    const firstPageLimit = Math.max(10, Math.floor((pageHeightPx - headerReserve - theadHeight) / inventoryRowHeight));
-    const middlePageLimit = Math.max(12, Math.floor((pageHeightPx - theadHeight - 16) / inventoryRowHeight));
-    const lastPageLimit = Math.max(8, Math.floor((pageHeightPx - theadHeight - footerReserve - 16) / inventoryRowHeight));
 
     const allPages = [];
     targetClasses.forEach((cls, classIdx) => {
+      const clsInvH = getEffectiveSetting(
+        cls?.id,
+        'sms_inventory_row_height',
+        inventoryRowHeight,
+        (v) => parseIntClamped(v, 22, 50, 32)
+      );
+      const singlePageLimit = Math.max(8, Math.floor((pageHeightPx - headerReserve - theadHeight - footerReserve) / clsInvH));
+      const firstPageLimit = Math.max(10, Math.floor((pageHeightPx - headerReserve - theadHeight) / clsInvH));
+      const middlePageLimit = Math.max(12, Math.floor((pageHeightPx - theadHeight - 16) / clsInvH));
+      const lastPageLimit = Math.max(8, Math.floor((pageHeightPx - theadHeight - footerReserve - 16) / clsInvH));
       const clsRows = getInventoryRows(cls?.id);
       const total = clsRows.length;
       const filledCount = clsRows.filter((r) => r.name?.trim() || r.qty?.trim() || r.note?.trim()).length;
@@ -7627,7 +7653,7 @@ export const ReportsManagement = () => {
                               whiteSpace: 'nowrap'
                             }}
                           >
-                            {getReportDates('grades').lunar}
+                            {getReportDates('grades', activeDatePeriodKey, page.classInfo?.id).lunar}
                           </div>
                           {/* Solar Date */}
                           <div
@@ -7640,7 +7666,7 @@ export const ReportsManagement = () => {
                               whiteSpace: 'nowrap'
                             }}
                           >
-                            {getReportDates('grades').solar}
+                            {getReportDates('grades', activeDatePeriodKey, page.classInfo?.id).solar}
                           </div>
                           <div
                             style={{
@@ -8260,10 +8286,10 @@ export const ReportsManagement = () => {
                             {/* Teacher Sign-off (Strictly Centered under Table 2) */}
                             <div style={{ textAlign: 'center', width: '100%', marginTop: '6px' }}>
                               <div style={{ fontSize: '10.5px', color: '#111827', whiteSpace: 'nowrap', textAlign: 'center' }}>
-                                {getReportDates('grades_2col').lunar}
+                                {getReportDates('grades_2col', activeDatePeriodKey, page.classInfo?.id).lunar}
                               </div>
                               <div style={{ fontSize: '10.5px', color: '#111827', marginTop: '1px', whiteSpace: 'nowrap', textAlign: 'center' }}>
-                                {getReportDates('grades_2col').solar}
+                                {getReportDates('grades_2col', activeDatePeriodKey, page.classInfo?.id).solar}
                               </div>
                               <div style={{ fontFamily: 'var(--font-formal)', fontSize: '12px', fontWeight: 'normal', color: '#111827', marginTop: '2px', textAlign: 'center' }}>
                                 គ្រូបន្ទុកថ្នាក់
@@ -8959,7 +8985,7 @@ export const ReportsManagement = () => {
                               whiteSpace: 'nowrap'
                             }}
                           >
-                            {getReportDates('attendance').lunar}
+                            {getReportDates('attendance', activeDatePeriodKey, page.classInfo?.id).lunar}
                           </div>
                           {/* Solar Date */}
                           <div
@@ -8972,7 +8998,7 @@ export const ReportsManagement = () => {
                               whiteSpace: 'nowrap'
                             }}
                           >
-                            {getReportDates('attendance').solar}
+                            {getReportDates('attendance', activeDatePeriodKey, page.classInfo?.id).solar}
                           </div>
                           <div
                             style={{
@@ -9731,7 +9757,7 @@ export const ReportsManagement = () => {
                       {/* Right: Homeroom Teacher */}
                       <div style={{ textAlign: 'center', minWidth: '120px' }}>
                         <div style={{ fontSize: '9px', color: '#334155', whiteSpace: 'nowrap' }}>
-                          {getReportDates('tracking_book').solar}
+                          {getReportDates('tracking_book', activeDatePeriodKey, st?.classId || currentClass?.id).solar}
                         </div>
                         <div style={{ fontFamily: 'var(--font-formal)', fontSize: '10.5px', fontWeight: 'normal', marginTop: '1px' }}>
                           គ្រូបន្ទុកថ្នាក់
@@ -9899,6 +9925,21 @@ export const ReportsManagement = () => {
               const femaleCount = page.classStudents.filter(
                 (s) => s.gender === 'ស្រី' || s.gender === 'F' || s.gender === 'ស'
               ).length;
+              const clsBookCols = getEffectiveSetting(
+                cls?.id,
+                'sms_book_borrowing_columns',
+                bookBorrowingColumns,
+                (v) => {
+                  const p = parseJsonSafe(v, null);
+                  return Array.isArray(p) && p.length > 0 ? p : bookBorrowingColumns;
+                }
+              );
+              const clsBookRowH = getEffectiveSetting(
+                cls?.id,
+                'sms_book_borrowing_row_height_v2',
+                bookBorrowingRowHeight,
+                (v) => parseIntClamped(v, 20, 60, 40)
+              );
 
               return (
                 <div
@@ -9946,7 +9987,7 @@ export const ReportsManagement = () => {
                       <col style={{ width: '36px' }} />
                       <col style={{ width: 'auto', minWidth: '140px' }} />
                       <col style={{ width: '36px' }} />
-                      {bookBorrowingColumns.map((col, ci) => (
+                      {clsBookCols.map((col, ci) => (
                         <col key={`col-w-${ci}`} style={{ width: '48px' }} />
                       ))}
                       <col style={{ width: '92px' }} />
@@ -9992,7 +10033,7 @@ export const ReportsManagement = () => {
                           >
                             ភេទ
                           </th>
-                          {bookBorrowingColumns.map((colName, ci) => (
+                          {clsBookCols.map((colName, ci) => (
                             <th
                               key={`hdr-${ci}`}
                               style={{
@@ -10053,7 +10094,7 @@ export const ReportsManagement = () => {
                     <tbody>
                       {page.rows.length === 0 ? (
                         <tr style={{ height: '40px' }}>
-                          <td colSpan={5 + bookBorrowingColumns.length} style={{ border: '1px solid #000', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>
+                          <td colSpan={5 + clsBookCols.length} style={{ border: '1px solid #000', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>
                             មិនទាន់មានទិន្នន័យសិស្សក្នុងថ្នាក់នេះទេ
                           </td>
                         </tr>
@@ -10062,7 +10103,7 @@ export const ReportsManagement = () => {
                         const isFemale = st && (st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស');
                         const genderShort = st ? (isFemale ? 'ស' : 'ប') : '';
                         return (
-                          <tr key={st?.id || `empty-${pageIdx}-${rowIdx}`} style={{ height: `${bookBorrowingRowHeight}px` }}>
+                          <tr key={st?.id || `empty-${pageIdx}-${rowIdx}`} style={{ height: `${clsBookRowH}px` }}>
                             <td style={{ border: '1px solid #000', textAlign: 'center', color: '#111827' }}>
                               {rowNumber}
                             </td>
@@ -10072,7 +10113,7 @@ export const ReportsManagement = () => {
                             <td style={{ border: '1px solid #000', textAlign: 'center', color: '#111827' }}>
                               {genderShort}
                             </td>
-                            {bookBorrowingColumns.map((_, ci) => {
+                            {clsBookCols.map((_, ci) => {
                               const rawVal = st ? bookBorrowingMarks[`${st.id}::${ci}`] : '';
                               const selectedId = typeof rawVal === 'string' ? rawVal : '';
                               const condObj = BOOK_CONDITION_TYPES.find((c) => c.id === selectedId);
@@ -10261,6 +10302,12 @@ export const ReportsManagement = () => {
                     <tbody>
                       {page.rowIndices.map((rowIdx) => {
                         const rowData = clsRows[rowIdx] || {};
+                        const clsInvRowH = getEffectiveSetting(
+                          cls?.id,
+                          'sms_inventory_row_height',
+                          inventoryRowHeight,
+                          (v) => parseIntClamped(v, 22, 50, 32)
+                        );
                         const inputStyle = {
                           width: '100%',
                           height: '100%',
@@ -10273,7 +10320,7 @@ export const ReportsManagement = () => {
                           boxSizing: 'border-box'
                         };
                         return (
-                          <tr key={`inv-row-${cls?.id || 'default'}-${rowIdx}`} style={{ height: `${inventoryRowHeight}px` }}>
+                          <tr key={`inv-row-${cls?.id || 'default'}-${rowIdx}`} style={{ height: `${clsInvRowH}px` }}>
                             <td style={{ border: '1px solid #000', textAlign: 'center', color: '#111827' }}>
                               {rowIdx + 1}
                             </td>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSchool } from '../context/SchoolContext';
+import { toISODateString } from '../utils/khmerCalendar';
 import { Bell, Plus, Trash2, Calendar, User, Pin, X, CheckCircle2, Eye, Clock, Repeat } from 'lucide-react';
 
 const DAILY_REMINDER_PRESETS = [
@@ -41,7 +42,7 @@ export const AnnouncementsManagement = () => {
     currentUser?.isAdmin || currentUser?.role?.includes('នាយក')
   );
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = toISODateString();
   const [formData, setFormData] = useState({
     title: '',
     category: 'ទូទៅ',
