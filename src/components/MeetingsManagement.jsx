@@ -101,6 +101,13 @@ export const MeetingsManagement = () => {
     } catch {}
     return 'none';
   });
+  const [showGuardianAck, setShowGuardianAck] = useState(() => {
+    try {
+      const saved = localStorage.getItem('sms_inv_show_guardian_ack');
+      if (saved !== null) return saved === 'true';
+    } catch {}
+    return true;
+  });
   const [selectedInvDriveFrame, setSelectedInvDriveFrame] = useState(() => {
     try {
       const saved = localStorage.getItem('sms_invitation_drive_frame');
@@ -1526,9 +1533,41 @@ export const MeetingsManagement = () => {
                   })}
                 </select>
               </span>
-              <span style={{ color: '#64748b', fontSize: '10.5px' }}>
-                ទំហំក្រដាស ៖ A5 (បញ្ឈរ 148 × 210 mm) • ស៊ុម ៖ {invFrameStyle === 'drive' && selectedInvDriveFrame ? selectedInvDriveFrame.name : 'គ្មានស៊ុម'}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    cursor: 'pointer',
+                    backgroundColor: showGuardianAck ? '#dbeafe' : '#ffffff',
+                    color: '#1e3a8a',
+                    padding: '3px 9px',
+                    borderRadius: '6px',
+                    border: '1px solid #93c5fd',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    userSelect: 'none'
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={showGuardianAck}
+                    onChange={(e) => {
+                      const nextVal = e.target.checked;
+                      setShowGuardianAck(nextVal);
+                      try {
+                        localStorage.setItem('sms_inv_show_guardian_ack', String(nextVal));
+                      } catch {}
+                    }}
+                    style={{ accentColor: '#1d4ed8', cursor: 'pointer' }}
+                  />
+                  <span>ហត្ថលេខាទទួលស្គាល់ពីអាណាព្យាបាលសិស្ស</span>
+                </label>
+                <span style={{ color: '#64748b', fontSize: '10.5px' }}>
+                  ទំហំក្រដាស ៖ A5 (បញ្ឈរ 148 × 210 mm) • ស៊ុម ៖ {invFrameStyle === 'drive' && selectedInvDriveFrame ? selectedInvDriveFrame.name : 'គ្មានស៊ុម'}
+                </span>
+              </div>
             </div>
 
             {/* Collapsible Frame Selector Drawer (Matching តារាងកិត្តិយស Drive Frame Picker) */}
@@ -1897,74 +1936,119 @@ export const MeetingsManagement = () => {
                         style={{
                           marginTop: '14px',
                           paddingTop: '0px',
-                          alignSelf: 'flex-end',
-                          width: '235px',
-                          textAlign: 'center',
-                          position: 'relative'
+                          width: '100%',
+                          display: 'flex',
+                          justifyContent: showGuardianAck ? 'space-between' : 'flex-end',
+                          alignItems: 'flex-start',
+                          gap: '12px'
                         }}
                       >
-                        {letterDateText && (
+                        {showGuardianAck && (
                           <div
                             style={{
-                              fontSize: '10.5px',
+                              width: '215px',
+                              textAlign: 'center',
                               fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif",
                               color: '#111827',
-                              lineHeight: 1.55,
-                              whiteSpace: 'pre-line',
-                              marginBottom: '4px',
-                              position: 'relative',
-                              zIndex: 2
+                              paddingTop: '2px'
                             }}
                           >
-                            {letterDateText}
+                            <div style={{ fontSize: '10.5px', lineHeight: 1.55, color: '#334155' }}>
+                              ថ្ងៃទី......... ខែ.............. ឆ្នាំ២០២.....
+                            </div>
+                            <div
+                              style={{
+                                fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
+                                fontSize: '11px',
+                                fontWeight: 'normal',
+                                color: '#0f172a',
+                                lineHeight: 1.5,
+                                marginTop: '4px'
+                              }}
+                            >
+                              ទទួលស្គាល់ពីអាណាព្យាបាលសិស្ស
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px' }}>
+                              (ហត្ថលេខា ឬស្នាមមេដៃ)
+                            </div>
+                            <div style={{ height: 'calc(40px + 0.3cm)' }} />
+                            <div style={{ fontSize: '10.5px', color: '#0f172a', whiteSpace: 'nowrap' }}>
+                              ឈ្មោះ ៖ ........................................
+                            </div>
                           </div>
                         )}
-                        <div style={{ position: 'relative', paddingTop: '2px' }}>
-                          {actualStampSrc ? (
-                            <img
-                              src={actualStampSrc}
-                              alt="ត្រាសាលា"
+
+                        <div
+                          style={{
+                            width: '235px',
+                            textAlign: 'center',
+                            position: 'relative',
+                            marginLeft: showGuardianAck ? 0 : 'auto'
+                          }}
+                        >
+                          {letterDateText && (
+                            <div
                               style={{
-                                position: 'absolute',
-                                top: `-${Math.round((a5StampPx - 68) * 0.22 + 4)}px`,
-                                left: '50%',
-                                transform: 'translateX(-50%) rotate(-4deg)',
-                                width: `${a5StampPx}px`,
-                                height: `${a5StampPx}px`,
-                                objectFit: 'contain',
-                                opacity: 0.88,
-                                zIndex: 1,
-                                pointerEvents: 'none'
+                                fontSize: '10.5px',
+                                fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif",
+                                color: '#111827',
+                                lineHeight: 1.55,
+                                whiteSpace: 'pre-line',
+                                marginBottom: '4px',
+                                position: 'relative',
+                                zIndex: 2
                               }}
-                            />
-                          ) : null}
-                          <div
-                            style={{
-                              position: 'relative',
-                              zIndex: 2,
-                              fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
-                              fontSize: '11.5px',
-                              fontWeight: 'normal',
-                              color: '#0f172a',
-                              lineHeight: 1.5
-                            }}
-                          >
-                            {signatoryTitle}
-                          </div>
-                          <div style={{ height: 'calc(42px + 0.3cm)' }} />
-                          <div
-                            style={{
-                              position: 'relative',
-                              zIndex: 2,
-                              left: '1.8cm',
-                              fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
-                              fontSize: '11.5px',
-                              fontWeight: 'normal',
-                              color: '#dc2626',
-                              whiteSpace: 'nowrap'
-                            }}
-                          >
-                            {signatoryName}
+                            >
+                              {letterDateText}
+                            </div>
+                          )}
+                          <div style={{ position: 'relative', paddingTop: '2px' }}>
+                            {actualStampSrc ? (
+                              <img
+                                src={actualStampSrc}
+                                alt="ត្រាសាលា"
+                                style={{
+                                  position: 'absolute',
+                                  top: `-${Math.round((a5StampPx - 68) * 0.22 + 4)}px`,
+                                  left: '50%',
+                                  transform: 'translateX(-50%) rotate(-4deg)',
+                                  width: `${a5StampPx}px`,
+                                  height: `${a5StampPx}px`,
+                                  objectFit: 'contain',
+                                  opacity: 0.88,
+                                  zIndex: 1,
+                                  pointerEvents: 'none'
+                                }}
+                              />
+                            ) : null}
+                            <div
+                              style={{
+                                position: 'relative',
+                                zIndex: 2,
+                                fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
+                                fontSize: '11.5px',
+                                fontWeight: 'normal',
+                                color: '#0f172a',
+                                lineHeight: 1.5
+                              }}
+                            >
+                              {signatoryTitle}
+                            </div>
+                            <div style={{ height: 'calc(42px + 0.3cm)' }} />
+                            <div
+                              style={{
+                                position: 'relative',
+                                zIndex: 2,
+                                left: '1.8cm',
+                                fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
+                                fontSize: '11.5px',
+                                fontWeight: 'normal',
+                                color: '#dc2626',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              {signatoryName}
+                            </div>
                           </div>
                         </div>
                       </div>
