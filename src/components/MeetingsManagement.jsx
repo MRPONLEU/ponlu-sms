@@ -1950,20 +1950,16 @@ export const MeetingsManagement = () => {
                               textAlign: 'center',
                               fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif",
                               color: '#111827',
-                              paddingTop: '22px'
+                              paddingTop: '44px'
                             }}
                           >
-                            <div style={{ fontSize: '10.5px', lineHeight: 1.55, color: '#334155' }}>
-                              ថ្ងៃទី......... ខែ.............. ឆ្នាំ២០២.....
-                            </div>
                             <div
                               style={{
                                 fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
                                 fontSize: '11.5px',
                                 fontWeight: 'normal',
                                 color: '#0f172a',
-                                lineHeight: 1.5,
-                                marginTop: '4px'
+                                lineHeight: 1.5
                               }}
                             >
                               អាណាព្យាបាល
