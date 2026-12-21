@@ -1950,7 +1950,7 @@ export const MeetingsManagement = () => {
                               textAlign: 'center',
                               fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif",
                               color: '#111827',
-                              paddingTop: '2px'
+                              paddingTop: '22px'
                             }}
                           >
                             <div style={{ fontSize: '10.5px', lineHeight: 1.55, color: '#334155' }}>
@@ -1959,14 +1959,14 @@ export const MeetingsManagement = () => {
                             <div
                               style={{
                                 fontFamily: "'Khmer OS Muol Light', 'Khmer OS Muol', 'Moulpali', 'Moul', serif",
-                                fontSize: '11px',
+                                fontSize: '11.5px',
                                 fontWeight: 'normal',
                                 color: '#0f172a',
                                 lineHeight: 1.5,
                                 marginTop: '4px'
                               }}
                             >
-                              ទទួលស្គាល់ពីអាណាព្យាបាលសិស្ស
+                              អាណាព្យាបាល
                             </div>
                             <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px' }}>
                               (ហត្ថលេខា ឬស្នាមមេដៃ)
