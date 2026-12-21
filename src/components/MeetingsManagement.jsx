@@ -1969,7 +1969,7 @@ export const MeetingsManagement = () => {
                             </div>
                             <div style={{ height: 'calc(40px + 0.3cm)' }} />
                             <div style={{ fontSize: '10.5px', color: '#0f172a', whiteSpace: 'nowrap' }}>
-                              ឈ្មោះ ៖ ........................................
+                              ........................................
                             </div>
                           </div>
                         )}
