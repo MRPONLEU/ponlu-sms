@@ -116,6 +116,59 @@ export const DEFAULT_ROLE_PERMISSIONS = {
   អ្នកគ្រប់គ្រង: ['dashboard', 'staff', 'classes', 'students', 'attendance', 'grades', 'reports', 'meetings', 'leave', 'fundraising', 'timetable', 'announcements', 'settings']
 };
 
+const CALLIGRAPHY_SUBJECT_TEMPLATE =
+  initialSubjectTemplates.find((s) => s.id === 'subj-kh-06') || {
+    id: 'subj-kh-06',
+    name: 'អក្សរផ្ចង់',
+    group: 'ភាសាខ្មែរ',
+    groupId: 'khmer',
+    maxScore: 10,
+    deductionScore: '',
+    isSelected: true,
+    grades: [1, 2, 3, 4, 5, 6],
+    description: 'ការសរសេរអក្សរផ្ចង់ ទម្រង់អក្សរខ្មែរស្អាត និងរបៀបសរសេរត្រឹមត្រូវ'
+  };
+
+const ensureCalligraphySubject = (list) => {
+  if (!Array.isArray(list)) return list;
+  if (list.some((s) => s?.id === 'subj-kh-06' || s?.name === 'អក្សរផ្ចង់')) {
+    return list;
+  }
+  const next = [...list];
+  const insertAfterIdx = next.findIndex((s) => s?.id === 'subj-kh-05' || s?.name === 'មេសូត្រ');
+  if (insertAfterIdx !== -1) {
+    next.splice(insertAfterIdx + 1, 0, { ...CALLIGRAPHY_SUBJECT_TEMPLATE });
+  } else {
+    next.push({ ...CALLIGRAPHY_SUBJECT_TEMPLATE });
+  }
+  return next;
+};
+
+const ensureCalligraphyInConfig = (cfg) => {
+  if (!cfg || typeof cfg !== 'object') return cfg;
+  const nextCustom = {};
+  if (cfg.classCustomizations && typeof cfg.classCustomizations === 'object') {
+    Object.keys(cfg.classCustomizations).forEach((cId) => {
+      const custom = cfg.classCustomizations[cId];
+      nextCustom[cId] = custom
+        ? {
+            ...custom,
+            templates: Array.isArray(custom.templates)
+              ? ensureCalligraphySubject(custom.templates)
+              : custom.templates
+          }
+        : custom;
+    });
+  }
+  return {
+    ...cfg,
+    templates: Array.isArray(cfg.templates)
+      ? ensureCalligraphySubject(cfg.templates)
+      : cfg.templates,
+    classCustomizations: cfg.classCustomizations ? nextCustom : cfg.classCustomizations
+  };
+};
+
 const mergeRolePermissionsWithDefaults = (raw, scope = 'local') => {
   const merged = { ...DEFAULT_ROLE_PERMISSIONS, ...(raw && typeof raw === 'object' ? raw : {}) };
   const migratedKey = `${STORAGE_KEY}_perm_v2_leave_${scope}`;
@@ -190,6 +243,8 @@ export const SchoolProvider = ({ children }) => {
       }
       if (c.subjects && !c.subjects.some((s) => s.name === 'ពិជគណិត')) {
         updated.subjects = initialSubjectTemplates.map((s) => ({ ...s }));
+      } else if (Array.isArray(updated.subjects)) {
+        updated.subjects = ensureCalligraphySubject(updated.subjects);
       }
       return updated;
     });
@@ -438,12 +493,13 @@ export const SchoolProvider = ({ children }) => {
           });
         }
 
-        return {
+        return ensureCalligraphyInConfig({
           templates: hasUpdatedSubjects ? parsed.templates : initialSubjectTemplates,
           additionalSubjects: Array.isArray(parsed.additionalSubjects) ? parsed.additionalSubjects : initialAdditionalSubjects,
           rubricTable: Array.isArray(parsed.rubricTable) && parsed.rubricTable.length > 0 ? parsed.rubricTable : initialRubricTable,
-          classCustomizations: nextCustom
-        };
+          classCustomizations: nextCustom,
+          plpScoreMappings: parsed.plpScoreMappings && typeof parsed.plpScoreMappings === 'object' ? parsed.plpScoreMappings : {}
+        });
       } catch (e) {
         console.error('Error loading subjectConfig from localStorage:', e);
       }
@@ -452,7 +508,8 @@ export const SchoolProvider = ({ children }) => {
       templates: initialSubjectTemplates,
       additionalSubjects: initialAdditionalSubjects,
       rubricTable: initialRubricTable,
-      classCustomizations: {}
+      classCustomizations: {},
+      plpScoreMappings: {}
     };
   });
 
@@ -662,7 +719,15 @@ export const SchoolProvider = ({ children }) => {
         }
         if (remoteData.info) setSchoolInfo(remoteData.info);
         if (Array.isArray(remoteData.staff)) setStaffList(remoteData.staff);
-        if (Array.isArray(remoteData.classes)) setClassList(remoteData.classes);
+        if (Array.isArray(remoteData.classes)) {
+          setClassList(
+            remoteData.classes.map((c) =>
+              Array.isArray(c?.subjects)
+                ? { ...c, subjects: ensureCalligraphySubject(c.subjects) }
+                : c
+            )
+          );
+        }
         if (Array.isArray(remoteData.students)) setStudentList(remoteData.students);
         if (Array.isArray(remoteData.announcements)) setAnnouncements(remoteData.announcements);
         if (remoteData.attendance) setAttendanceRecords(remoteData.attendance);
@@ -678,7 +743,9 @@ export const SchoolProvider = ({ children }) => {
           setRolePermissions(mergeRolePermissionsWithDefaults(remoteData.role_permissions, 'remote'));
         }
         if (remoteData.templates) setTemplates(remoteData.templates);
-        if (remoteData.subjectConfig) setSubjectConfig(remoteData.subjectConfig);
+        if (remoteData.subjectConfig) {
+          setSubjectConfig(ensureCalligraphyInConfig(remoteData.subjectConfig));
+        }
         if (typeof remoteData.theme === 'string') setCurrentTheme(remoteData.theme);
         setTimeout(() => {
           isHydratingSupabaseRef.current = false;
@@ -975,10 +1042,50 @@ export const SchoolProvider = ({ children }) => {
         templates: initialSubjectTemplates,
         additionalSubjects: initialAdditionalSubjects,
         rubricTable: initialRubricTable,
-        classCustomizations: {}
+        classCustomizations: {},
+        plpScoreMappings: {}
       });
       showToast('បានកំណត់ពុម្ពមុខវិជ្ជា និងសន្ទស្សន៍ដើមឡើងវិញ!', 'info');
     }
+  };
+
+  const savePlpScoreMapping = (classId, mappingEntries = {}) => {
+    const profileKey = classId || 'default';
+    setSubjectConfig((prev) => {
+      const existingAll =
+        prev?.plpScoreMappings && typeof prev.plpScoreMappings === 'object'
+          ? prev.plpScoreMappings
+          : {};
+      return {
+        ...prev,
+        plpScoreMappings: {
+          ...existingAll,
+          [profileKey]: {
+            ...(existingAll[profileKey] || {}),
+            ...mappingEntries
+          }
+        }
+      };
+    });
+  };
+
+  const resetPlpScoreMapping = (classId = null) => {
+    setSubjectConfig((prev) => {
+      const existingAll =
+        prev?.plpScoreMappings && typeof prev.plpScoreMappings === 'object'
+          ? { ...prev.plpScoreMappings }
+          : {};
+      if (classId) {
+        delete existingAll[classId];
+      } else {
+        Object.keys(existingAll).forEach((k) => delete existingAll[k]);
+      }
+      return {
+        ...prev,
+        plpScoreMappings: existingAll
+      };
+    });
+    showToast('បានលុបគំរូផ្គូផ្គងមុខវិជ្ជា PLP ចាស់រួចរាល់!', 'info');
   };
 
   const syncAllClassesToDefaultSubjects = () => {
@@ -1140,6 +1247,83 @@ export const SchoolProvider = ({ children }) => {
       })
     );
     showToast(month ? `បានកត់ត្រាពិន្ទុប្រចាំខែ${month} ដោយជោគជ័យ!` : 'បានកត់ត្រាពិន្ទុដោយជោគជ័យ!');
+  };
+
+  const updateStudentScoresBatch = (scorePatchesByStudentId = {}, periodOptions = {}) => {
+    const { month, semester, year, replaceMonth = false } = periodOptions || {};
+    const targetIds = Object.keys(scorePatchesByStudentId || {});
+    if (targetIds.length === 0) return 0;
+
+    // Compute updated count synchronously so callers don't read 0 before React flushes the updater
+    const updatedCount = studentList.reduce((acc, st) => {
+      const patch = scorePatchesByStudentId[st.id];
+      return patch && typeof patch === 'object' ? acc + 1 : acc;
+    }, 0);
+
+    setStudentList((prev) =>
+      prev.map((st) => {
+        const patch = scorePatchesByStudentId[st.id];
+        if (!patch || typeof patch !== 'object') return st;
+        const nextMonthlyScores = month
+          ? {
+              ...(st.monthlyScores || {}),
+              [month]: replaceMonth
+                ? { ...patch }
+                : { ...(st.monthlyScores?.[month] || {}), ...patch }
+            }
+          : st.monthlyScores;
+        const nextSemesterScores = semester
+          ? {
+              ...(st.semesterScores || {}),
+              [semester]: replaceMonth
+                ? { ...patch }
+                : { ...(st.semesterScores?.[semester] || {}), ...patch }
+            }
+          : st.semesterScores;
+        const nextAnnualScores = year
+          ? {
+              ...(st.annualScores || {}),
+              [year]: replaceMonth
+                ? { ...patch }
+                : { ...(st.annualScores?.[year] || {}), ...patch }
+            }
+          : st.annualScores;
+        const hasPeriodScope = Boolean(month || semester || year);
+        return {
+          ...st,
+          ...(!hasPeriodScope ? { scores: { ...(st.scores || {}), ...patch } } : (replaceMonth ? { scores: {} } : {})),
+          ...(nextMonthlyScores ? { monthlyScores: nextMonthlyScores } : {}),
+          ...(nextSemesterScores ? { semesterScores: nextSemesterScores } : {}),
+          ...(nextAnnualScores ? { annualScores: nextAnnualScores } : {})
+        };
+      })
+    );
+    return updatedCount;
+  };
+
+  const clearClassMonthScores = (targetClassId, month) => {
+    if (!month) return 0;
+    const targetCls = classList.find((c) => c.id === targetClassId);
+    let clearedCount = 0;
+    setStudentList((prev) =>
+      prev.map((st) => {
+        const matchesClass =
+          !targetClassId ||
+          targetClassId === 'all' ||
+          st.classId === targetClassId ||
+          (targetCls && st.className === targetCls.name);
+        if (!matchesClass) return st;
+        clearedCount += 1;
+        const nextMonthlyScores = { ...(st.monthlyScores || {}), [month]: {} };
+        return {
+          ...st,
+          scores: {},
+          monthlyScores: nextMonthlyScores
+        };
+      })
+    );
+    showToast(`បានសម្អាតពិន្ទុចាស់ទាំងអស់ក្នុងខែ${month} រួចរាល់!`, 'success');
+    return clearedCount;
   };
 
   const importStudentsBatch = (importedStudents, options = { mode: 'append', targetClassId: null }) => {
@@ -1735,6 +1919,8 @@ export const SchoolProvider = ({ children }) => {
         deleteStudent,
         importStudentsBatch,
         updateStudentScores,
+        updateStudentScoresBatch,
+        clearClassMonthScores,
         attendanceRecords,
         markAttendance,
         markAllPresent,
@@ -1900,6 +2086,8 @@ export const SchoolProvider = ({ children }) => {
         toggleAdditionalSubject,
         updateRubricTable,
         resetSubjectConfigToDefault,
+        savePlpScoreMapping,
+        resetPlpScoreMapping,
         syncAllClassesToDefaultSubjects
       }}
     >

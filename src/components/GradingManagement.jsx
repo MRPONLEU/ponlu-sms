@@ -10,7 +10,8 @@ import {
   Edit2,
   SlidersHorizontal,
   BookOpen,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Trash2
 } from 'lucide-react';
 import { SUBJECT_GROUPS, initialSubjectTemplates } from '../data/subjectData';
 import { KingdomFlourish } from './KingdomHeader';
@@ -26,6 +27,7 @@ export const GradingManagement = () => {
     staffList,
     schoolInfo,
     updateStudentScores,
+    clearClassMonthScores,
     showToast,
     subjectConfig,
     setActiveTab,
@@ -470,6 +472,34 @@ export const GradingManagement = () => {
             >
               <FileSpreadsheet size={15} />
               <span>នាំចូល Excel (PLP)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const targetLabel = isAllClasses ? 'គ្រប់ថ្នាក់ទាំងអស់' : (currentClass?.name || 'ថ្នាក់នេះ');
+                if (window.confirm(`តើលោកអ្នកពិតជាចង់សម្អាតពិន្ទុចាស់ទាំងអស់ក្នុងខែ${selectedMonth} (${targetLabel}) ដើម្បីទុកនាំចូលថ្មីតាម PLP មែនទេ?`)) {
+                  clearClassMonthScores(selectedClassId, selectedMonth);
+                }
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 11px',
+                borderRadius: '8px',
+                border: '1px solid #fecaca',
+                backgroundColor: '#fef2f2',
+                color: '#dc2626',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+              title="សម្អាតពិន្ទុចាស់ក្នុងខែនេះចេញទាំងអស់"
+            >
+              <Trash2 size={14} />
+              <span>សម្អាតពិន្ទុខែនេះ</span>
             </button>
           </div>
         </div>
