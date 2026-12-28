@@ -223,11 +223,7 @@ export const GradingManagement = () => {
   // (avoids dividing by unused/blank subjects without deleting them from config)
   const effectiveScoringMeta = useMemo(() => {
     const scored = activeSubjects.filter((sub) =>
-      classStudents.some((st) => {
-        if (getStudentScore(st, sub) > 0) return true;
-        const explicitMonthly = st.monthlyScores?.[selectedMonth]?.[sub.id];
-        return explicitMonthly !== undefined && explicitMonthly !== null && explicitMonthly !== '';
-      })
+      classStudents.some((st) => getStudentScore(st, sub) > 0)
     );
     const list = scored.length > 0 ? scored : activeSubjects;
     const maxScore = list.reduce((acc, sub) => acc + (Number(sub.maxScore) || 10), 0);

@@ -2425,14 +2425,7 @@ export const ReportsManagement = () => {
     );
     const subjects = getActiveSubjectsForClass(cls);
     const scoredSubjects = subjects.filter((sub) =>
-      students.some((st) => {
-        if (getStudentScore(st, sub) > 0) return true;
-        if (periodFilterType === 'monthly') {
-          const explicitMonthly = st.monthlyScores?.[selectedMonth]?.[sub.id];
-          return explicitMonthly !== undefined && explicitMonthly !== null && explicitMonthly !== '';
-        }
-        return false;
-      })
+      students.some((st) => getStudentScore(st, sub) > 0)
     );
     const effectiveSubjects = scoredSubjects.length > 0 ? scoredSubjects : subjects;
     const totalMax = effectiveSubjects.reduce((acc, curr) => acc + (Number(curr.maxScore) || 10), 0);
