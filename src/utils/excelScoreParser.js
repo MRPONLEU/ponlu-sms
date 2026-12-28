@@ -883,13 +883,13 @@ export function autoMapScoreColumns(columns = [], activeSubjects = [], savedMapp
       }
     }
 
-    // Layer 3b: Fuzzy match against active subject names (>= 0.72)
+    // Layer 3b: Strict fuzzy match against active subject names (>= 0.85 to avoid false matches)
     let best = null;
     activeSubjects.forEach((sub) => {
       if (usedSubjectIds.has(sub.id)) return;
       const sNorm = normalizeMatchKey(sub.name);
       const sim = Math.max(stringSimilarity(subNorm, sNorm), stringSimilarity(fullNorm, sNorm));
-      if (sim >= 0.72 && (!best || sim > best.sim)) {
+      if (sim >= 0.85 && (!best || sim > best.sim)) {
         best = { sub, sim };
       }
     });
