@@ -71,6 +71,17 @@ export const initialSubjectTemplates = [
     grades: [1, 2, 3, 4, 5, 6],
     description: 'ការទន្ទេញចាំមាត់ កំណាព្យ និងបទសូត្រគំរូ'
   },
+  {
+    id: 'subj-kh-06',
+    name: 'អក្សរផ្ចង់',
+    group: 'ភាសាខ្មែរ',
+    groupId: 'khmer',
+    maxScore: 10,
+    deductionScore: '',
+    isSelected: true,
+    grades: [1, 2, 3, 4, 5, 6],
+    description: 'ការសរសេរអក្សរផ្ចង់ ទម្រង់អក្សរខ្មែរស្អាត និងរបៀបសរសេរត្រឹមត្រូវ'
+  },
 
   // 6-11: គណិតវិទ្យា (Mathematics - 6 skills)
   {

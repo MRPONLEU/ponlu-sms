@@ -178,6 +178,15 @@ export const Header = () => {
             <button
               type="button"
               className="mobile-header-icon-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('grades-toolbar-action', { detail: 'import' }))}
+              title="នាំចូលពិន្ទុពី Excel (PLP)"
+              aria-label="នាំចូលពិន្ទុពី Excel"
+            >
+              <FileSpreadsheet size={17} />
+            </button>
+            <button
+              type="button"
+              className="mobile-header-icon-btn"
               onClick={() => window.dispatchEvent(new CustomEvent('grades-toolbar-action', { detail: 'filter' }))}
               title="តម្រង (Filter)"
               aria-label="Filter"
