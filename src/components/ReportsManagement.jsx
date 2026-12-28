@@ -3357,14 +3357,10 @@ export const ReportsManagement = () => {
 
   // Evaluates subject score and grade for Tracking Book table (ទម្រង់៖ ល.រ, មុខវិជ្ជា, ពិន្ទុ, និទ្ទេស, ផ្សេងៗ)
   const getSubjectScoreAndGrade = (student, subject) => {
-    if (!student) return { scoreText: '', grade: '', gradeColor: '#0f172a' };
+    if (!student) return { scoreText: '-', grade: '-', gradeColor: '#64748b' };
     const score = getStudentScore(student, subject);
-    const hasScores =
-      (student.scores && Object.keys(student.scores).length > 0) ||
-      (student.monthlyScores && Object.values(student.monthlyScores).some((m) => m && Object.keys(m).length > 0)) ||
-      (student.total && student.total > 0);
-    if (!hasScores && score === 0) {
-      return { scoreText: '', grade: '', gradeColor: '#0f172a' };
+    if (!score || score === 0) {
+      return { scoreText: '-', grade: '-', gradeColor: '#64748b' };
     }
     const max = Number(subject.maxScore) || 10;
     const pct = max > 0 ? (score / max) * 100 : 0;
@@ -3402,6 +3398,7 @@ export const ReportsManagement = () => {
   // Evaluates which column (ល្អ, ល្អបង្គួរ, មធ្យម, ខ្សោយ) receives checkmark ✓ for Tracking Book
   const getGradeColumnForSubject = (student, subject) => {
     const score = getStudentScore(student, subject);
+    if (!score || score === 0) return '';
     const max = Number(subject.maxScore) || 10;
     const val = max > 10 ? (score / max) * 10 : score;
     if (val >= 8.0) return 'excellent';     // ល្អ (8-10)
@@ -11880,7 +11877,7 @@ export const ReportsManagement = () => {
                                   {scoreText !== '' ? scoreText : '-'}
                                 </td>
                                 <td style={{ textAlign: 'center', padding: '4px 6px' }}>
-                                  {grade ? (
+                                  {grade && grade !== '-' ? (
                                     <span
                                       style={{
                                         display: 'inline-block',
