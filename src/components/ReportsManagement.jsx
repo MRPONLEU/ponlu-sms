@@ -7243,7 +7243,7 @@ export const ReportsManagement = () => {
                             </td>
 
                             {/* ពិន្ទុមុខវិជ្ជានីមួយៗ */}
-                            {activeSubjects.map((sub) => (
+                            {(page.activeSubjects || activeSubjects).map((sub) => (
                               <td
                                 key={sub.id}
                                 style={{
@@ -7997,7 +7997,7 @@ export const ReportsManagement = () => {
                         {st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស' ? 'ស' : 'ប'}
                       </td>
                       <td style={{ border: '1px solid #000', textAlign: 'center', fontSize: cellFontSize, padding: cellPadding, lineHeight: '1.2', boxSizing: 'border-box', whiteSpace: 'nowrap' }}>
-                        {st.total != null ? (st.total % 1 === 0 ? st.total : st.total.toFixed(1)) : '-'}
+                        {st.total != null ? Number(Number(st.total).toFixed(2)) : '-'}
                       </td>
                       <td style={{ border: '1px solid #000', textAlign: 'center', fontSize: cellFontSize, color: '#0288d1', fontWeight: 600, padding: cellPadding, lineHeight: '1.2', boxSizing: 'border-box', whiteSpace: 'nowrap' }}>
                         {st.avg != null ? Number(st.avg).toFixed(2) : '-'}
