@@ -9,13 +9,15 @@ import {
   X,
   Edit2,
   SlidersHorizontal,
-  BookOpen
+  BookOpen,
+  FileSpreadsheet
 } from 'lucide-react';
 import { SUBJECT_GROUPS, initialSubjectTemplates } from '../data/subjectData';
 import { KingdomFlourish } from './KingdomHeader';
 import { findTeacherSignature } from '../utils/teacherSignature';
 import { getStudentCardTheme } from '../data/cardThemes';
 import { formatKhmerClassLabel } from '../utils/khmerCalendar';
+import { ScoreImportModal } from './ScoreImportModal';
 
 export const GradingManagement = () => {
   const {
@@ -44,6 +46,7 @@ export const GradingManagement = () => {
   const setSelectedMonth = setSharedMonth;
   const [showMobileOptions, setShowMobileOptions] = useState(false);
   const [showMobileFilter, setShowMobileFilter] = useState(false);
+  const [showScoreImportModal, setShowScoreImportModal] = useState(false);
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false));
 
   useEffect(() => {
@@ -51,6 +54,8 @@ export const GradingManagement = () => {
     const onToolbarAction = (e) => {
       if (e.detail === 'filter') {
         setShowMobileFilter((prev) => !prev);
+      } else if (e.detail === 'import') {
+        setShowScoreImportModal(true);
       }
     };
     window.addEventListener('resize', onResize);
@@ -141,37 +146,43 @@ export const GradingManagement = () => {
     return Object.values(groupsMap);
   }, [activeSubjects]);
 
-  // Helper to extract student score for a specific subject (strictly isolated per month when monthlyScores exist)
-  const getStudentScore = (student, subject) => {
-    if (!student || !subject) return 0;
+  // Helper to extract student score (returns null when no score has been entered)
+  const getStudentScoreOrNull = (student, subject) => {
+    if (!student || !subject) return null;
     const hasPerMonthScores = student.monthlyScores && Object.keys(student.monthlyScores).length > 0;
     const scoreMap = hasPerMonthScores
       ? student.monthlyScores[selectedMonth]
       : student.scores;
     // 1. Direct match by subject ID
-    if (scoreMap && scoreMap[subject.id] !== undefined) {
-      return Number(scoreMap[subject.id]) || 0;
+    if (scoreMap && Object.prototype.hasOwnProperty.call(scoreMap, subject.id)) {
+      const v = scoreMap[subject.id];
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isNaN(n) ? null : n;
     }
     // 2. Direct match by subject name
-    if (scoreMap && scoreMap[subject.name] !== undefined) {
-      return Number(scoreMap[subject.name]) || 0;
+    if (scoreMap && Object.prototype.hasOwnProperty.call(scoreMap, subject.name)) {
+      const v = scoreMap[subject.name];
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isNaN(n) ? null : n;
     }
     // 3. Fallback from legacy demo mock scores (only if explicitly present)
     if (scoreMap) {
       const max = Number(subject.maxScore) || 10;
-      if ((subject.groupId === 'khmer' || subject.group === 'ភាសាខ្មែរ') && scoreMap.khmer !== undefined) {
+      if ((subject.groupId === 'khmer' || subject.group === 'ភាសាខ្មែរ') && scoreMap.khmer !== undefined && scoreMap.khmer !== null && scoreMap.khmer !== '') {
         const base = Number(scoreMap.khmer) || 0;
         return Math.min(max, Math.round((base / 50) * max));
       }
-      if ((subject.groupId === 'math' || subject.group === 'គណិតវិទ្យា') && scoreMap.math !== undefined) {
+      if ((subject.groupId === 'math' || subject.group === 'គណិតវិទ្យា') && scoreMap.math !== undefined && scoreMap.math !== null && scoreMap.math !== '') {
         const base = Number(scoreMap.math) || 0;
         return Math.min(max, Math.round((base / 50) * max));
       }
-      if ((subject.groupId === 'science' || subject.group === 'វិទ្យាសាស្ត្រ') && scoreMap.science !== undefined) {
+      if ((subject.groupId === 'science' || subject.group === 'វិទ្យាសាស្ត្រ') && scoreMap.science !== undefined && scoreMap.science !== null && scoreMap.science !== '') {
         const base = Number(scoreMap.science) || 0;
         return Math.min(max, Math.round((base / 50) * max));
       }
-      if ((subject.groupId === 'social' || subject.group === 'សិក្សាសង្គម') && scoreMap.social !== undefined) {
+      if ((subject.groupId === 'social' || subject.group === 'សិក្សាសង្គម') && scoreMap.social !== undefined && scoreMap.social !== null && scoreMap.social !== '') {
         const base = Number(scoreMap.social) || 0;
         return Math.min(max, Math.round((base / 50) * max));
       }
@@ -181,20 +192,52 @@ export const GradingManagement = () => {
           subject.groupId === 'life-skills' ||
           subject.group?.includes('កីឡា') ||
           subject.group?.includes('សិល្បៈ')) &&
-        scoreMap.peArts !== undefined
+        scoreMap.peArts !== undefined &&
+        scoreMap.peArts !== null &&
+        scoreMap.peArts !== ''
       ) {
         const base = Number(scoreMap.peArts) || 0;
         return Math.min(max, Math.round((base / 50) * max));
       }
     }
-    return 0;
+    return null;
   };
 
-  // Helper for grouped score
+  // Numeric score helper for totals/averages/ranking
+  const getStudentScore = (student, subject) => {
+    const val = getStudentScoreOrNull(student, subject);
+    return val === null ? 0 : val;
+  };
+
+  // Helper for grouped score (returns null if no subject in group has an entered score)
   const getStudentGroupScore = (student, group) => {
-    const sum = group.subjects.reduce((acc, sub) => acc + getStudentScore(student, sub), 0);
+    const vals = group.subjects
+      .map((sub) => getStudentScoreOrNull(student, sub))
+      .filter((v) => v !== null);
+    if (vals.length === 0) return null;
+    const sum = vals.reduce((acc, v) => acc + v, 0);
     return Number(sum.toFixed(2));
   };
+
+  // Determine subjects that actually have scores entered in the selected month
+  // (avoids dividing by unused/blank subjects without deleting them from config)
+  const effectiveScoringMeta = useMemo(() => {
+    const scored = activeSubjects.filter((sub) =>
+      classStudents.some((st) => {
+        if (getStudentScore(st, sub) > 0) return true;
+        const explicitMonthly = st.monthlyScores?.[selectedMonth]?.[sub.id];
+        return explicitMonthly !== undefined && explicitMonthly !== null && explicitMonthly !== '';
+      })
+    );
+    const list = scored.length > 0 ? scored : activeSubjects;
+    const maxScore = list.reduce((acc, sub) => acc + (Number(sub.maxScore) || 10), 0);
+    return {
+      subjects: list,
+      count: list.length || 1,
+      maxScore,
+      isFiltered: scored.length > 0 && scored.length < activeSubjects.length
+    };
+  }, [classStudents, activeSubjects, selectedMonth]);
 
   // Compute total, average, and rank for each student based on the configured subjects
   const rankedStudents = useMemo(() => {
@@ -205,8 +248,11 @@ export const GradingManagement = () => {
           0
         );
         const total = Number(rawTotal.toFixed(2));
-        const percent = totalMaxScore > 0 ? (total / totalMaxScore) * 100 : 0;
-        const avg = Number((total / (activeSubjects.length || 1)).toFixed(2));
+        const percent =
+          effectiveScoringMeta.maxScore > 0 ? (total / effectiveScoringMeta.maxScore) * 100 : 0;
+        const avg = effectiveScoringMeta.maxScore > 0
+          ? Number(((total / effectiveScoringMeta.maxScore) * 10).toFixed(2))
+          : Number((total / effectiveScoringMeta.count).toFixed(2));
 
         // Evaluate rubric grade according to school rubric table
         const rubricList = subjectConfig?.rubricTable || [];
@@ -245,28 +291,28 @@ export const GradingManagement = () => {
         acc.push({ ...st, rank });
         return acc;
       }, []);
-  }, [classStudents, activeSubjects, totalMaxScore, subjectConfig, selectedMonth]);
+  }, [classStudents, activeSubjects, effectiveScoringMeta, subjectConfig, selectedMonth]);
 
   const handleStartEdit = (st) => {
     setEditingScoreStudentId(st.id);
     const initialScores = {};
     activeSubjects.forEach((sub) => {
-      initialScores[sub.id] = getStudentScore(st, sub);
+      const val = getStudentScoreOrNull(st, sub);
+      initialScores[sub.id] = val === null ? '' : val;
     });
     setTempScores(initialScores);
   };
 
   const handleSaveScore = (studentId) => {
-    const student = classStudents.find((s) => s.id === studentId);
     const sanitizedScores = {};
     activeSubjects.forEach((sub) => {
       const raw = tempScores[sub.id];
       if (raw === undefined || raw === null || raw === '') {
-        sanitizedScores[sub.id] = getStudentScore(student, sub);
+        sanitizedScores[sub.id] = null;
       } else {
         const num = parseFloat(raw);
         sanitizedScores[sub.id] = isNaN(num)
-          ? 0
+          ? null
           : Math.min(sub.maxScore, Math.max(0, Number(num.toFixed(2))));
       }
     });
@@ -331,8 +377,18 @@ export const GradingManagement = () => {
             <div>
               <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#1e293b' }}>
                 មុខវិជ្ជាកំណត់សម្រាប់ «{currentClass?.name}» ៖{' '}
-                <span style={{ color: '#1d4ed8' }}>{activeSubjects.length} មុខវិជ្ជា</span>{' '}
-                (ពិន្ទុអតិបរមាសរុប <strong>{totalMaxScore} ពិន្ទុ</strong>)
+                <span style={{ color: '#1d4ed8' }}>{activeSubjects.length} មុខវិជ្ជា</span>
+                {effectiveScoringMeta.isFiltered ? (
+                  <>
+                    {' '}• គណនាមធ្យមភាគលើ{' '}
+                    <span style={{ color: '#047857' }}>{effectiveScoringMeta.count} មុខវិជ្ជា</span>{' '}
+                    (ពេញ <strong>{effectiveScoringMeta.maxScore}</strong>)
+                  </>
+                ) : (
+                  <>
+                    {' '}(ពិន្ទុអតិបរមាសរុប <strong>{totalMaxScore} ពិន្ទុ</strong>)
+                  </>
+                )}
               </div>
               <div style={{ fontSize: '11px', color: '#64748b' }}>
                 តារាងពិន្ទុត្រូវបានកែសម្រួលដោយស្វ័យប្រវត្តិតាមមុខវិជ្ជាជាក់ស្តែងដែលបានកំណត់ក្នុងថ្នាក់នេះ
@@ -396,6 +452,29 @@ export const GradingManagement = () => {
                 </option>
               ))}
             </select>
+
+            <button
+              type="button"
+              onClick={() => setShowScoreImportModal(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                border: '1px solid #047857',
+                backgroundColor: '#047857',
+                color: '#ffffff',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+              title="នាំចូលពិន្ទុពីឯកសារ Excel (ប្រព័ន្ធ PLP)"
+            >
+              <FileSpreadsheet size={15} />
+              <span>នាំចូល Excel (PLP)</span>
+            </button>
           </div>
         </div>
         </div>
@@ -704,7 +783,7 @@ export const GradingManagement = () => {
                                           ? 'score-cell-input-compact no-spin-arrows'
                                           : 'no-spin-arrows'
                                       }
-                                      value={tempScores[sub.id] ?? getStudentScore(st, sub)}
+                                      value={tempScores[sub.id] ?? (getStudentScoreOrNull(st, sub) ?? '')}
                                       onChange={(e) => {
                                         const val = e.target.value;
                                         if (val === '' || /^[0-9]*\.?[0-9]*$/.test(val)) {
@@ -727,7 +806,7 @@ export const GradingManagement = () => {
                                         if (raw === '' || isNaN(parseFloat(raw))) {
                                           setTempScores((prev) => ({
                                             ...prev,
-                                            [sub.id]: 0
+                                            [sub.id]: ''
                                           }));
                                         } else {
                                           const num = parseFloat(raw);
@@ -757,30 +836,44 @@ export const GradingManagement = () => {
                                   </td>
                                 );
                               }
+                              const rawCell = getStudentScoreOrNull(st, sub);
+                              const isZeroOrEmpty = rawCell === null || rawCell === 0;
                               return (
                                 <td
                                   key={sub.id}
                                   className={
                                     headerOrientation === 'vertical' ? 'score-cell-compact' : ''
                                   }
-                                  style={{ textAlign: 'center', fontWeight: 500 }}
+                                  style={{
+                                    textAlign: 'center',
+                                    fontWeight: isZeroOrEmpty ? 400 : 500,
+                                    color: isZeroOrEmpty ? '#94a3b8' : undefined
+                                  }}
                                 >
-                                  {getStudentScore(st, sub)}
+                                  {isZeroOrEmpty ? '-' : rawCell}
                                 </td>
                               );
                             })
                           ) : (
-                            activeSubjectGroups.map((g) => (
-                              <td
-                                key={g.name}
-                                className={
-                                  headerOrientation === 'vertical' ? 'score-cell-compact' : ''
-                                }
-                                style={{ textAlign: 'center', fontWeight: 600 }}
-                              >
-                                {getStudentGroupScore(st, g)}
-                              </td>
-                            ))
+                            activeSubjectGroups.map((g) => {
+                              const gCell = getStudentGroupScore(st, g);
+                              const isZeroOrEmpty = gCell === null || gCell === 0;
+                              return (
+                                <td
+                                  key={g.name}
+                                  className={
+                                    headerOrientation === 'vertical' ? 'score-cell-compact' : ''
+                                  }
+                                  style={{
+                                    textAlign: 'center',
+                                    fontWeight: isZeroOrEmpty ? 400 : 600,
+                                    color: isZeroOrEmpty ? '#94a3b8' : undefined
+                                  }}
+                                >
+                                  {isZeroOrEmpty ? '-' : gCell}
+                                </td>
+                              );
+                            })
                           )}
 
                           {/* ពិន្ទុសរុប */}
@@ -793,7 +886,16 @@ export const GradingManagement = () => {
                               fontSize: '13.5px'
                             }}
                           >
-                            {st.total}
+                            {isEditing
+                              ? Number(
+                                  activeSubjects
+                                    .reduce((acc, sub) => {
+                                      const v = parseFloat(tempScores[sub.id]);
+                                      return acc + (isNaN(v) ? 0 : Math.min(sub.maxScore, Math.max(0, v)));
+                                    }, 0)
+                                    .toFixed(2)
+                                )
+                              : st.total}
                           </td>
 
                           {/* មធ្យមភាគ (Blue) */}
@@ -806,7 +908,17 @@ export const GradingManagement = () => {
                               color: '#1565c0'
                             }}
                           >
-                            {st.avg}
+                            {isEditing
+                              ? (() => {
+                                  const liveTotal = activeSubjects.reduce((acc, sub) => {
+                                    const v = parseFloat(tempScores[sub.id]);
+                                    return acc + (isNaN(v) ? 0 : Math.min(sub.maxScore, Math.max(0, v)));
+                                  }, 0);
+                                  return effectiveScoringMeta.maxScore > 0
+                                    ? Number(((liveTotal / effectiveScoringMeta.maxScore) * 10).toFixed(2))
+                                    : Number((liveTotal / effectiveScoringMeta.count).toFixed(2));
+                                })()
+                              : st.avg}
                           </td>
 
                           {/* ចំណាត់ថ្នាក់ (Red or Medal Badge) */}
@@ -1162,8 +1274,19 @@ export const GradingManagement = () => {
                     <span className="mobile-detail-label">
                       {sub.name} ({sub.maxScore})
                     </span>
-                    <span className="mobile-detail-val score">
-                      {getStudentScore(activeMobileGradeStudent, sub)}
+                    <span
+                      className="mobile-detail-val score"
+                      style={
+                        (() => {
+                          const v = getStudentScoreOrNull(activeMobileGradeStudent, sub);
+                          return v === null || v === 0 ? { color: '#94a3b8' } : undefined;
+                        })()
+                      }
+                    >
+                      {(() => {
+                        const v = getStudentScoreOrNull(activeMobileGradeStudent, sub);
+                        return v === null || v === 0 ? '-' : v;
+                      })()}
                     </span>
                   </div>
                 ))}
@@ -1180,7 +1303,8 @@ export const GradingManagement = () => {
                 onClick={() => {
                   const initialScores = {};
                   activeSubjects.forEach((sub) => {
-                    initialScores[sub.id] = getStudentScore(activeMobileGradeStudent, sub);
+                    const val = getStudentScoreOrNull(activeMobileGradeStudent, sub);
+                    initialScores[sub.id] = val === null ? '' : val;
                   });
                   setTempScores(initialScores);
                   setIsMobileScoreModalOpen(true);
@@ -1234,7 +1358,7 @@ export const GradingManagement = () => {
                       type="text"
                       inputMode="decimal"
                       className="form-input no-spin-arrows"
-                      value={tempScores[sub.id] ?? getStudentScore(activeMobileGradeStudent, sub)}
+                      value={tempScores[sub.id] ?? (getStudentScoreOrNull(activeMobileGradeStudent, sub) ?? '')}
                       onChange={(e) => {
                         const val = e.target.value;
                         if (val === '' || /^[0-9]*\.?[0-9]*$/.test(val)) {
@@ -1257,7 +1381,7 @@ export const GradingManagement = () => {
                         if (raw === '' || isNaN(parseFloat(raw))) {
                           setTempScores((prev) => ({
                             ...prev,
-                            [sub.id]: 0
+                            [sub.id]: ''
                           }));
                         } else {
                           const num = parseFloat(raw);
@@ -1291,11 +1415,11 @@ export const GradingManagement = () => {
                   activeSubjects.forEach((sub) => {
                     const raw = tempScores[sub.id];
                     if (raw === undefined || raw === null || raw === '') {
-                      sanitizedScores[sub.id] = getStudentScore(activeMobileGradeStudent, sub);
+                      sanitizedScores[sub.id] = null;
                     } else {
                       const num = parseFloat(raw);
                       sanitizedScores[sub.id] = isNaN(num)
-                        ? 0
+                        ? null
                         : Math.min(sub.maxScore, Math.max(0, Number(num.toFixed(2))));
                     }
                   });
@@ -1314,6 +1438,19 @@ export const GradingManagement = () => {
           </div>
         </div>
       )}
+
+      {/* PLP Excel Score Import Modal */}
+      <ScoreImportModal
+        isOpen={showScoreImportModal}
+        onClose={() => setShowScoreImportModal(false)}
+        defaultClassId={selectedClassId}
+        defaultMonth={selectedMonth}
+        onImported={({ classId, monthName }) => {
+          if (classId) setSelectedClassId(classId);
+          if (monthName) setSelectedMonth(monthName);
+          setEditingScoreStudentId(null);
+        }}
+      />
     </div>
   );
 };

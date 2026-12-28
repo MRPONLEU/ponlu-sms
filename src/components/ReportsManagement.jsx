@@ -2139,6 +2139,7 @@ export const ReportsManagement = () => {
     { id: 'subj-kh-03', name: 'សមត្ថភាពអាន', maxScore: 10, group: 'ភាសាខ្មែរ', groupId: 'khmer' },
     { id: 'subj-kh-04', name: 'សមត្ថភាពនិយាយ', maxScore: 10, group: 'ភាសាខ្មែរ', groupId: 'khmer' },
     { id: 'subj-kh-05', name: 'មេសូត្រ', maxScore: 10, group: 'ភាសាខ្មែរ', groupId: 'khmer' },
+    { id: 'subj-kh-06', name: 'អក្សរផ្ចង់', maxScore: 10, group: 'ភាសាខ្មែរ', groupId: 'khmer' },
     { id: 'subj-math-01', name: 'ចំនួន', maxScore: 10, group: 'គណិតវិទ្យា', groupId: 'math' },
     { id: 'subj-math-02', name: 'រង្វាស់រង្វាល់', maxScore: 10, group: 'គណិតវិទ្យា', groupId: 'math' },
     { id: 'subj-math-03', name: 'ធរណីមាត្រ', maxScore: 10, group: 'គណិតវិទ្យា', groupId: 'math' },
@@ -2172,7 +2173,7 @@ export const ReportsManagement = () => {
     const activeTemplates = (templates || []).filter((s) => s.isSelected);
     const activeAdditional = (additional || []).filter((s) => s.isSelected);
     const combined = [...activeTemplates, ...activeAdditional];
-    return combined.length >= 6 ? combined : defaultReportSubjects;
+    return combined.length > 0 ? combined : defaultReportSubjects;
   }, [subjectConfig, defaultReportSubjects]);
 
   // Determine active subjects for current class
@@ -2201,7 +2202,7 @@ export const ReportsManagement = () => {
     const activeTemplates = (classConfig.templates || []).filter((s) => s.isSelected);
     const activeAdditional = (classConfig.additionalSubjects || []).filter((s) => s.isSelected);
     const combined = [...activeTemplates, ...activeAdditional];
-    return combined.length >= 6 ? combined : defaultReportSubjects;
+    return combined.length > 0 ? combined : defaultReportSubjects;
   }, [classConfig, defaultReportSubjects]);
 
   // Group consecutive subjects by their major category (ភាសាខ្មែរ, គណិតវិទ្យា, វិទ្យាសាស្ត្រ, សិក្សាសង្គម)
@@ -2227,6 +2228,7 @@ export const ReportsManagement = () => {
         sName.includes('និយាយ') ||
         sName.includes('មេស្សូត្រ') ||
         sName.includes('មេសូត្រ') ||
+        sName.includes('អក្សរផ្ចង់') ||
         sName.includes('តែង')
       ) {
         groupCategory = 'ភាសាខ្មែរ';
@@ -2321,36 +2323,40 @@ export const ReportsManagement = () => {
 
     const resolveScoreFromBucket = (scoreMap) => {
       if (!scoreMap) return null;
-      if (scoreMap[subject.id] !== undefined) return Number(scoreMap[subject.id]) || 0;
-      if (scoreMap[subject.name] !== undefined) return Number(scoreMap[subject.name]) || 0;
+      if (Object.prototype.hasOwnProperty.call(scoreMap, subject.id)) {
+        const v = scoreMap[subject.id];
+        if (v !== null && v !== undefined && v !== '') {
+          const n = Number(v);
+          if (!Number.isNaN(n)) return n;
+        }
+        return null;
+      }
+      if (Object.prototype.hasOwnProperty.call(scoreMap, subject.name)) {
+        const v = scoreMap[subject.name];
+        if (v !== null && v !== undefined && v !== '') {
+          const n = Number(v);
+          if (!Number.isNaN(n)) return n;
+        }
+        return null;
+      }
       const max = Number(subject.maxScore) || 10;
       const sName = (subject.name || '').toLowerCase();
       const sGroup = (subject.group || '').toLowerCase();
-      if ((subject.groupId === 'khmer' || sGroup.includes('ខ្មែរ')) && scoreMap.khmer !== undefined) {
+      if ((subject.groupId === 'khmer' || sGroup.includes('ខ្មែរ')) && scoreMap.khmer !== undefined && scoreMap.khmer !== null && scoreMap.khmer !== '') {
         const base = Number(scoreMap.khmer) || 0;
-        if (sName.includes('ស្តាប់') || sName.includes('ស្ដាប់')) return Math.min(max, Number(((base * 0.95) / 50 * max).toFixed(1)));
-        if (sName.includes('សរសេរ')) return Math.min(max, Number(((base * 0.9) / 50 * max).toFixed(1)));
-        if (sName.includes('តែង')) return Math.min(max, Number(((base * 0.85) / 50 * max).toFixed(1)));
-        if (sName.includes('និយាយ')) return Math.min(max, Number(((base * 0.92) / 50 * max).toFixed(1)));
-        return Math.min(max, Number((base / 50 * max).toFixed(1)));
+        return Math.min(max, Math.round((base / 50) * max));
       }
-      if ((subject.groupId === 'math' || sGroup.includes('គណិត')) && scoreMap.math !== undefined) {
+      if ((subject.groupId === 'math' || sGroup.includes('គណិត')) && scoreMap.math !== undefined && scoreMap.math !== null && scoreMap.math !== '') {
         const base = Number(scoreMap.math) || 0;
-        if (sName.includes('ចំនួន')) return Math.min(max, Number(((base * 0.96) / 50 * max).toFixed(1)));
-        if (sName.includes('រង្វាស់')) return Math.min(max, Number(((base * 0.92) / 50 * max).toFixed(1)));
-        if (sName.includes('ធរណី')) return Math.min(max, Number(((base * 0.9) / 50 * max).toFixed(1)));
-        if (sName.includes('ពិជគណិត')) return Math.min(max, Number(((base * 0.88) / 50 * max).toFixed(1)));
-        if (sName.includes('ស្តិតិ') || sName.includes('ស្ថិតិ')) return Math.min(max, Number(((base * 0.94) / 50 * max).toFixed(1)));
-        if (sName.includes('នព្វន្ធ')) return Math.min(max, Number(((base * 0.95) / 50 * max).toFixed(1)));
-        return Math.min(max, Number((base / 50 * max).toFixed(1)));
+        return Math.min(max, Math.round((base / 50) * max));
       }
-      if ((subject.groupId === 'science' || sGroup.includes('វិទ្យា')) && scoreMap.science !== undefined) {
+      if ((subject.groupId === 'science' || sGroup.includes('វិទ្យា')) && scoreMap.science !== undefined && scoreMap.science !== null && scoreMap.science !== '') {
         const base = Number(scoreMap.science) || 0;
-        return Math.min(max, Number((base / 50 * max).toFixed(1)));
+        return Math.min(max, Math.round((base / 50) * max));
       }
-      if ((subject.groupId === 'social' || sGroup.includes('សង្គម') || sName.includes('សីលធម៌') || sName.includes('ភូមិ') || sName.includes('ប្រវត្តិ')) && scoreMap.social !== undefined) {
+      if ((subject.groupId === 'social' || sGroup.includes('សង្គម') || sName.includes('សីលធម៌') || sName.includes('ភូមិ') || sName.includes('ប្រវត្តិ')) && scoreMap.social !== undefined && scoreMap.social !== null && scoreMap.social !== '') {
         const base = Number(scoreMap.social) || 0;
-        return Math.min(max, Number((base / 50 * max).toFixed(1)));
+        return Math.min(max, Math.round((base / 50) * max));
       }
       if (
         (subject.groupId === 'pe' ||
@@ -2364,10 +2370,12 @@ export const ReportsManagement = () => {
           sName.includes('សុខភាព') ||
           sName.includes('ភាសា') ||
           sName.includes('បំណិន')) &&
-        scoreMap.peArts !== undefined
+        scoreMap.peArts !== undefined &&
+        scoreMap.peArts !== null &&
+        scoreMap.peArts !== ''
       ) {
         const base = Number(scoreMap.peArts) || 0;
-        return Math.min(max, Number((base / 50 * max).toFixed(1)));
+        return Math.min(max, Math.round((base / 50) * max));
       }
       return null;
     };
@@ -2375,7 +2383,7 @@ export const ReportsManagement = () => {
     const averageBuckets = (buckets) => {
       const vals = buckets.map(resolveScoreFromBucket).filter((v) => v !== null);
       if (vals.length === 0) return null;
-      return Number((vals.reduce((sum, v) => sum + v, 0) / vals.length).toFixed(1));
+      return Number((vals.reduce((sum, v) => sum + v, 0) / vals.length).toFixed(2));
     };
 
     const hasAnyMonthlyScores = Boolean(student.monthlyScores && Object.keys(student.monthlyScores).length > 0);
@@ -2416,7 +2424,18 @@ export const ReportsManagement = () => {
       (st) => st.classId === cls.id || st.className === cls.name
     );
     const subjects = getActiveSubjectsForClass(cls);
-    const totalMax = subjects.reduce((acc, curr) => acc + (Number(curr.maxScore) || 10), 0);
+    const scoredSubjects = subjects.filter((sub) =>
+      students.some((st) => {
+        if (getStudentScore(st, sub) > 0) return true;
+        if (periodFilterType === 'monthly') {
+          const explicitMonthly = st.monthlyScores?.[selectedMonth]?.[sub.id];
+          return explicitMonthly !== undefined && explicitMonthly !== null && explicitMonthly !== '';
+        }
+        return false;
+      })
+    );
+    const effectiveSubjects = scoredSubjects.length > 0 ? scoredSubjects : subjects;
+    const totalMax = effectiveSubjects.reduce((acc, curr) => acc + (Number(curr.maxScore) || 10), 0);
 
     return students
       .map((st) => {
@@ -2425,7 +2444,9 @@ export const ReportsManagement = () => {
           0
         );
         const total = Number(rawTotal.toFixed(2));
-        const avg = Number((total / (subjects.length || 1)).toFixed(2));
+        const avg = totalMax > 0
+          ? Number(((total / totalMax) * 10).toFixed(2))
+          : Number((total / (effectiveSubjects.length || 1)).toFixed(2));
         const percent = totalMax > 0 ? (total / totalMax) * 100 : 0;
 
         const rubricList = subjectConfig?.rubricTable || [];
@@ -7240,7 +7261,10 @@ export const ReportsManagement = () => {
                                   fontSize: tableRowHeight >= 28 ? '12px' : (tableRowHeight <= 18 ? '10.5px' : '11px')
                                 }}
                               >
-                                {getStudentScore(st, sub)}
+                                {(() => {
+                                  const sc = getStudentScore(st, sub);
+                                  return sc === 0 ? '-' : sc;
+                                })()}
                               </td>
                             ))}
 
