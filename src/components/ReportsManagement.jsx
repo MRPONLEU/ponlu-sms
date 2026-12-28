@@ -9349,7 +9349,19 @@ export const ReportsManagement = () => {
                 [st.village || schoolInfo.village || 'បុស្សធំ', schoolInfo.commune || 'ខ្នុរពោធិ៍', schoolInfo.district || 'ស្ទឹងត្រង់', schoolInfo.province || 'កំពង់ចាម'].filter(Boolean).join('/')
               );
 
-              const phoneText = st.guardianPhone || st.phone || '012 229 882';
+              const matchedProfile = studentList.find((s) => s.id === st?.id) ||
+                studentList.find((s) => s.nameKh && st?.nameKh && s.nameKh.trim() === st.nameKh.trim());
+              const rawPhoneCandidates = [
+                st?.guardianPhone,
+                st?.phone,
+                st?.parentPhone,
+                st?.contactPhone,
+                st?.tel,
+                matchedProfile?.guardianPhone,
+                matchedProfile?.phone,
+                matchedProfile?.parentPhone
+              ];
+              const phoneText = rawPhoneCandidates.find((p) => p && String(p).trim() && String(p).trim() !== '-') || '';
 
               // Actual subjects configured for this class (or fallback to standard primary subjects)
               const trackingSubjects = activeSubjects && activeSubjects.length > 0 ? activeSubjects : TRACKING_BOOK_SUBJECTS;
