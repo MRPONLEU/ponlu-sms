@@ -1409,206 +1409,447 @@ export const LeaveManagement = () => {
       {/* Add / Edit Leave Request Modal */}
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
-          <div className="modal-content modal-content-lg" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title">
-                <FileText size={20} color="#0f766e" />
-                <span>{editingRequest ? 'កែប្រែពាក្យសុំច្បាប់' : 'បង្កើតពាក្យសុំច្បាប់ថ្មី'}</span>
+          <div
+            className="modal-content modal-content-lg"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              borderRadius: '20px',
+              overflow: 'hidden',
+              padding: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              maxHeight: '90vh',
+              border: 'none',
+              boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.35)'
+            }}
+          >
+            {/* Modern Gradient Header */}
+            <div
+              style={{
+                background: 'linear-gradient(135deg, #0f295a 0%, #0f766e 100%)',
+                padding: '16px 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                flexShrink: 0
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+                    border: '1px solid rgba(255, 255, 255, 0.28)',
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  <FileText size={20} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '16px', fontWeight: 800, color: '#ffffff', lineHeight: 1.3 }}>
+                    {editingRequest ? 'កែប្រែពាក្យសុំច្បាប់' : 'បង្កើតពាក្យសុំច្បាប់ថ្មី'}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: 'rgba(255, 255, 255, 0.82)', marginTop: '2px' }}>
+                    បំពេញព័ត៌មានបុគ្គលិក និងកាលបរិច្ឆេទឈប់សម្រាក
+                  </div>
+                </div>
               </div>
-              <button type="button" className="btn-close-modal" onClick={() => setIsModalOpen(false)}>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                aria-label="បិទ"
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '50%',
+                  border: '1px solid rgba(255, 255, 255, 0.28)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0
+                }}
+              >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body" style={{ display: 'grid', gap: '12px' }}>
-                {/* Staff Selector (Pulls from Staff DB) */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">ជ្រើសរើសបុគ្គលិក (ទាញពីបញ្ជីបុគ្គលិក)</label>
-                    <select
-                      className="form-control"
-                      value={formData.staffId}
-                      onChange={(e) => handleSelectStaff(e.target.value)}
-                      required
+            <form
+              onSubmit={handleSubmit}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                minHeight: 0,
+                overflow: 'hidden'
+              }}
+            >
+              <div
+                className="modal-body"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '14px',
+                  padding: '16px 18px',
+                  overflowY: 'auto',
+                  flex: 1,
+                  minHeight: 0,
+                  backgroundColor: '#f8fafc'
+                }}
+              >
+                {/* Section 1: Staff Info Card */}
+                <div
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '14px',
+                    border: '1px solid #e2e8f0',
+                    padding: '14px',
+                    display: 'grid',
+                    gap: '12px',
+                    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: '#0f295a' }}>
+                    <UserCheck size={16} color="#2563eb" />
+                    <span>១. ព័ត៌មានបុគ្គលិក</span>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ជ្រើសរើសបុគ្គលិក (ទាញពីបញ្ជីបុគ្គលិក)
+                      </label>
+                      <select
+                        className="form-control"
+                        value={formData.staffId}
+                        onChange={(e) => handleSelectStaff(e.target.value)}
+                        required
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      >
+                        <option value="">-- ជ្រើសរើសបុគ្គលិក --</option>
+                        {staffList.map((st) => (
+                          <option key={st.id} value={st.id}>
+                            {st.nameKh} ({st.position})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ថ្ងៃខែឆ្នាំកំណើត
+                      </label>
+                      <input
+                        type="date"
+                        className="form-control"
+                        value={formData.dob}
+                        onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ឈ្មោះភាសាខ្មែរ
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formData.staffNameKh}
+                        onChange={(e) => setFormData({ ...formData, staffNameKh: e.target.value })}
+                        required
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        អក្សរឡាតាំង
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formData.staffNameEn}
+                        onChange={(e) => setFormData({ ...formData, staffNameEn: e.target.value })}
+                        placeholder="ឧ. SOK DARA"
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ក្របខ័ណ្ឌគ្រូបង្រៀនកម្រិត
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formData.frameworkLevel}
+                        onChange={(e) => setFormData({ ...formData, frameworkLevel: e.target.value })}
+                        placeholder="ឧ. កម្រិតឧត្តម / មធ្យម / បឋម"
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Section 2: Leave Type & Dates Card */}
+                <div
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '14px',
+                    border: '1px solid #ccfbf1',
+                    padding: '14px',
+                    display: 'grid',
+                    gap: '12px',
+                    boxShadow: '0 1px 3px rgba(15, 118, 110, 0.05)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: '#0f766e' }}>
+                      <Calendar size={16} color="#0d9488" />
+                      <span>២. ប្រភេទ & កាលបរិច្ឆេទឈប់សម្រាក</span>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 800,
+                        padding: '3px 10px',
+                        borderRadius: '999px',
+                        backgroundColor: '#ccfbf1',
+                        color: '#0f766e'
+                      }}
                     >
-                      <option value="">-- ជ្រើសរើសបុគ្គលិក --</option>
-                      {staffList.map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.nameKh} ({st.position})
-                        </option>
-                      ))}
-                    </select>
+                      រយៈពេលសរុប៖ {formData.days || 0} ថ្ងៃ
+                    </span>
                   </div>
 
-                  <div className="form-group">
-                    <label className="form-label">ថ្ងៃខែឆ្នាំកំណើត</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={formData.dob}
-                      onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                    />
+                  {/* Pill Toggle for Leave Type */}
+                  <div>
+                    <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569', marginBottom: '6px', display: 'block' }}>
+                      ប្រភេទសុំច្បាប់ (កម្មវត្ថុ)
+                    </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                      {[
+                        { val: 'short', label: 'សម្រាករយៈពេលខ្លី' },
+                        { val: 'annual', label: 'សម្រាកប្រចាំឆ្នាំ' }
+                      ].map((opt) => {
+                        const active = formData.leaveType === opt.val;
+                        return (
+                          <button
+                            key={opt.val}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, leaveType: opt.val })}
+                            style={{
+                              padding: '9px 10px',
+                              borderRadius: '10px',
+                              border: active ? '1.5px solid #0f766e' : '1.5px solid #cbd5e1',
+                              backgroundColor: active ? '#f0fdfa' : '#ffffff',
+                              color: active ? '#0f766e' : '#475569',
+                              fontSize: '12.5px',
+                              fontWeight: active ? 800 : 600,
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease'
+                            }}
+                          >
+                            {active ? '✓ ' : ''}{opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        គិតចាប់ពីថ្ងៃទី
+                      </label>
+                      <input
+                        type="date"
+                        className="form-control"
+                        value={formData.startDate}
+                        onChange={(e) => handleDateChange('startDate', e.target.value)}
+                        required
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ដល់ថ្ងៃទី
+                      </label>
+                      <input
+                        type="date"
+                        className="form-control"
+                        value={formData.endDate}
+                        onChange={(e) => handleDateChange('endDate', e.target.value)}
+                        required
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ចំនួនថ្ងៃសុំឈប់
+                      </label>
+                      <input
+                        type="number"
+                        min="0.5"
+                        step="0.5"
+                        className="form-control"
+                        value={formData.days}
+                        onChange={(e) => handleDaysChange(e.target.value)}
+                        required
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff', fontWeight: 700 }}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        បូកយោងក្នុងឆ្នាំសរុប (ថ្ងៃ)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        className="form-control"
+                        value={formData.cumulativeDays}
+                        onChange={(e) => setFormData({ ...formData, cumulativeDays: Number(e.target.value) || 0 })}
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        ថ្ងៃដាក់ពាក្យ
+                      </label>
+                      <input
+                        type="date"
+                        className="form-control"
+                        value={formData.requestDate}
+                        onChange={(e) => setFormData({ ...formData, requestDate: e.target.value })}
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        លេខលិខិត (នាយក)
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formData.letterNumber}
+                        onChange={(e) => setFormData({ ...formData, letterNumber: e.target.value })}
+                        placeholder="ឧ. ០០១/២៦"
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Auto-filled Staff Details */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">ឈ្មោះភាសាខ្មែរ</label>
-                    <input
-                      type="text"
+                {/* Section 3: Reason & Recipients Card */}
+                <div
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '14px',
+                    border: '1px solid #e2e8f0',
+                    padding: '14px',
+                    display: 'grid',
+                    gap: '10px',
+                    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: '#b45309' }}>
+                    <Clock size={16} color="#d97706" />
+                    <span>៣. មូលហេតុ & ការគោរពជូន</span>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                      មូលហេតុ
+                    </label>
+                    <textarea
                       className="form-control"
-                      value={formData.staffNameKh}
-                      onChange={(e) => setFormData({ ...formData, staffNameKh: e.target.value })}
+                      rows={2}
+                      value={formData.reason}
+                      onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                      placeholder="ឧ. មានធុរៈផ្ទាល់ខ្លួន / ពិនិត្យសុខភាព..."
                       required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">អក្សរឡាតាំង</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={formData.staffNameEn}
-                      onChange={(e) => setFormData({ ...formData, staffNameEn: e.target.value })}
-                      placeholder="ឧ. SOK DARA"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">ក្របខ័ណ្ឌគ្រូបង្រៀនកម្រិត</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={formData.frameworkLevel}
-                      onChange={(e) => setFormData({ ...formData, frameworkLevel: e.target.value })}
-                      placeholder="ឧ. កម្រិតឧត្តម / មធ្យម / បឋម"
-                    />
-                  </div>
-                </div>
-
-                {/* Leave Type & Dates */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">ប្រភេទសុំច្បាប់ (កម្មវត្ថុ)</label>
-                    <select
-                      className="form-control"
-                      value={formData.leaveType}
-                      onChange={(e) => setFormData({ ...formData, leaveType: e.target.value })}
-                    >
-                      <option value="short">សម្រាករយៈពេលខ្លី</option>
-                      <option value="annual">សម្រាកប្រចាំឆ្នាំ</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label">គិតចាប់ពីថ្ងៃទី</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={formData.startDate}
-                      onChange={(e) => handleDateChange('startDate', e.target.value)}
-                      required
+                      style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label className="form-label">ដល់ថ្ងៃទី</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={formData.endDate}
-                      onChange={(e) => handleDateChange('endDate', e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">ចំនួនថ្ងៃសុំឈប់</label>
-                    <input
-                      type="number"
-                      min="0.5"
-                      step="0.5"
-                      className="form-control"
-                      value={formData.days}
-                      onChange={(e) => handleDaysChange(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">បូកយោងក្នុងឆ្នាំសរុប (ថ្ងៃ)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      className="form-control"
-                      value={formData.cumulativeDays}
-                      onChange={(e) => setFormData({ ...formData, cumulativeDays: Number(e.target.value) || 0 })}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">ថ្ងៃដាក់ពាក្យ</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={formData.requestDate}
-                      onChange={(e) => setFormData({ ...formData, requestDate: e.target.value })}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">លេខលិខិត (នាយក)</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={formData.letterNumber}
-                      onChange={(e) => setFormData({ ...formData, letterNumber: e.target.value })}
-                      placeholder="ឧ. ០០១/២៦"
-                    />
-                  </div>
-                </div>
-
-                {/* Reason */}
-                <div className="form-group">
-                  <label className="form-label">មូលហេតុ</label>
-                  <textarea
-                    className="form-control"
-                    rows={2}
-                    value={formData.reason}
-                    onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                    placeholder="ឧ. មានធុរៈផ្ទាល់ខ្លួន / ពិនិត្យសុខភាព..."
-                    required
-                  />
-                </div>
-
-                {/* Addressee & Via */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">សូមជូន</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={formData.recipientTitle}
-                      onChange={(e) => setFormData({ ...formData, recipientTitle: e.target.value })}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">តាមរយៈ</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={formData.viaTitle}
-                      onChange={(e) => setFormData({ ...formData, viaTitle: e.target.value })}
-                    />
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        សូមជូន
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formData.recipientTitle}
+                        onChange={(e) => setFormData({ ...formData, recipientTitle: e.target.value })}
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                        តាមរយៈ
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formData.viaTitle}
+                        onChange={(e) => setFormData({ ...formData, viaTitle: e.target.value })}
+                        style={{ borderRadius: '10px', padding: '9px 12px', border: '1.5px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="modal-footer">
-                <button type="button" className="btn-secondary" onClick={() => setIsModalOpen(false)}>
+              {/* Clean Sticky Modal Footer */}
+              <div
+                className="modal-footer"
+                style={{
+                  padding: '12px 18px',
+                  backgroundColor: '#ffffff',
+                  borderTop: '1px solid #e2e8f0',
+                  display: 'flex',
+                  gap: '10px',
+                  flexWrap: 'wrap',
+                  justifyContent: 'flex-end',
+                  flexShrink: 0
+                }}
+              >
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setIsModalOpen(false)}
+                  style={{ borderRadius: '12px', padding: '10px 18px', fontWeight: 700 }}
+                >
                   បោះបង់
                 </button>
-                <button type="submit" className="btn-primary">
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  style={{
+                    borderRadius: '12px',
+                    padding: '10px 20px',
+                    fontWeight: 800,
+                    background: 'linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%)',
+                    border: 'none',
+                    boxShadow: '0 6px 14px -4px rgba(15, 118, 110, 0.45)'
+                  }}
+                >
                   រក្សាទុក & មើលពាក្យសុំច្បាប់
                 </button>
               </div>
