@@ -1570,145 +1570,187 @@ export const MeetingsManagement = () => {
               </div>
             </div>
 
-            {/* Collapsible Frame Selector Drawer (Matching តារាងកិត្តិយស Drive Frame Picker) */}
+            {/* Popup Frame Selector Modal (Matching តារាងកិត្តិយស Drive Frame Picker) */}
             {showInvFramePicker && (
               <div
                 className="no-print"
+                onClick={() => setShowInvFramePicker(false)}
                 style={{
-                  backgroundColor: '#f8fafc',
-                  borderBottom: '1px solid #cbd5e1',
-                  padding: isMobileScreen ? '10px 12px' : '12px 20px',
-                  maxHeight: '240px',
-                  overflowY: 'auto'
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(15, 23, 42, 0.65)',
+                  backdropFilter: 'blur(4px)',
+                  zIndex: 10050,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: isMobileScreen ? '12px' : '24px'
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
-                    🖼️ ជម្រើសស៊ុមលិខិតអញ្ជើញ ({invDriveFrames.length})
-                  </div>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    <a
-                      href={DEFAULT_DRIVE_FRAMES_FOLDER_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{
-                        padding: '4px 10px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        borderRadius: '6px',
-                        border: '1px solid #cbd5e1',
-                        backgroundColor: '#ffffff',
-                        color: '#334155',
-                        textDecoration: 'none'
-                      }}
-                    >
-                      🔗 បើក Folder ស៊ុម
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => loadInvDriveFrames(true)}
-                      disabled={isLoadingInvDriveFrames}
-                      style={{
-                        padding: '4px 10px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        borderRadius: '6px',
-                        border: '1px solid #93c5fd',
-                        backgroundColor: '#eff6ff',
-                        color: '#1d4ed8',
-                        cursor: isLoadingInvDriveFrames ? 'wait' : 'pointer'
-                      }}
-                    >
-                      {isLoadingInvDriveFrames ? '⏳ កំពុងទាញ...' : '🔄 ទាញស៊ុមថ្មី'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowInvFramePicker(false)}
-                      style={{
-                        padding: '4px 10px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        borderRadius: '6px',
-                        border: '1px solid #cbd5e1',
-                        backgroundColor: '#ffffff',
-                        color: '#475569',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      បិទ
-                    </button>
-                  </div>
-                </div>
-
-                {invDriveFramesError && (
-                  <div style={{ fontSize: '11.5px', color: '#dc2626', backgroundColor: '#fef2f2', padding: '8px 10px', borderRadius: '6px', marginBottom: '8px' }}>
-                    {invDriveFramesError}
-                  </div>
-                )}
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(105px, 1fr))', gap: '8px' }}>
-                  {/* Option: No Frame */}
-                  <button
-                    type="button"
-                    onClick={() => setInvFrameStyle('none')}
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    width: '100%',
+                    maxWidth: '680px',
+                    maxHeight: '85vh',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '18px',
+                    boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.4)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden'
+                  }}
+                >
+                  {/* Popup Header */}
+                  <div
                     style={{
-                      padding: '6px',
-                      borderRadius: '8px',
-                      border: invFrameStyle === 'none' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                      backgroundColor: invFrameStyle === 'none' ? '#eff6ff' : '#ffffff',
-                      cursor: 'pointer',
+                      background: 'linear-gradient(135deg, #0f295a 0%, #1e40af 100%)',
+                      padding: '14px 18px',
                       display: 'flex',
-                      flexDirection: 'column',
+                      justifyContent: 'space-between',
                       alignItems: 'center',
-                      gap: '5px',
-                      boxShadow: invFrameStyle === 'none' ? '0 0 0 2px rgba(37,99,235,0.18)' : 'none'
+                      gap: '10px',
+                      flexWrap: 'wrap',
+                      flexShrink: 0
                     }}
                   >
-                    <div style={{ width: '100%', aspectRatio: '148 / 210', borderRadius: '4px', backgroundColor: '#ffffff', border: '1px dashed #94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '11px', fontWeight: 700 }}>
-                      ទទេ
+                    <div style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff' }}>
+                      🖼️ ជម្រើសស៊ុមលិខិតអញ្ជើញ ({invDriveFrames.length})
                     </div>
-                    <div style={{ fontSize: '10.5px', fontWeight: invFrameStyle === 'none' ? 700 : 600, color: invFrameStyle === 'none' ? '#1d4ed8' : '#334155', width: '100%', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {invFrameStyle === 'none' ? '✓ ' : ''}គ្មានស៊ុម
-                    </div>
-                  </button>
-
-                  {invDriveFrames.map((file) => {
-                    const isSelected = invFrameStyle === 'drive' && (selectedInvDriveFrame?.id || invDriveFrames[0]?.id) === file.id;
-                    return (
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <a
+                        href={DEFAULT_DRIVE_FRAMES_FOLDER_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          padding: '5px 10px',
+                          fontSize: '11.5px',
+                          fontWeight: 700,
+                          borderRadius: '8px',
+                          border: '1px solid rgba(255,255,255,0.28)',
+                          backgroundColor: 'rgba(255,255,255,0.14)',
+                          color: '#ffffff',
+                          textDecoration: 'none'
+                        }}
+                      >
+                        🔗 បើក Folder ស៊ុម
+                      </a>
                       <button
-                        key={file.id}
+                        type="button"
+                        onClick={() => loadInvDriveFrames(true)}
+                        disabled={isLoadingInvDriveFrames}
+                        style={{
+                          padding: '5px 10px',
+                          fontSize: '11.5px',
+                          fontWeight: 700,
+                          borderRadius: '8px',
+                          border: '1px solid #93c5fd',
+                          backgroundColor: '#eff6ff',
+                          color: '#1d4ed8',
+                          cursor: isLoadingInvDriveFrames ? 'wait' : 'pointer'
+                        }}
+                      >
+                        {isLoadingInvDriveFrames ? '⏳ កំពុងទាញ...' : '🔄 ទាញស៊ុមថ្មី'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowInvFramePicker(false)}
+                        aria-label="បិទ"
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '50%',
+                          border: '1px solid rgba(255,255,255,0.28)',
+                          backgroundColor: 'rgba(255,255,255,0.16)',
+                          color: '#ffffff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Popup Body */}
+                  <div style={{ padding: isMobileScreen ? '14px' : '18px', overflowY: 'auto', flex: 1, backgroundColor: '#f8fafc' }}>
+                    {invDriveFramesError && (
+                      <div style={{ fontSize: '12px', color: '#dc2626', backgroundColor: '#fef2f2', padding: '8px 12px', borderRadius: '8px', marginBottom: '10px', border: '1px solid #fecaca' }}>
+                        {invDriveFramesError}
+                      </div>
+                    )}
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '12px' }}>
+                      {/* Option: No Frame */}
+                      <button
                         type="button"
                         onClick={() => {
-                          setSelectedInvDriveFrame(file);
-                          setInvFrameStyle('drive');
+                          setInvFrameStyle('none');
+                          setShowInvFramePicker(false);
                         }}
                         style={{
-                          padding: '6px',
-                          borderRadius: '8px',
-                          border: isSelected ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                          backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                          padding: '8px',
+                          borderRadius: '10px',
+                          border: invFrameStyle === 'none' ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                          backgroundColor: invFrameStyle === 'none' ? '#eff6ff' : '#ffffff',
                           cursor: 'pointer',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
-                          gap: '5px',
-                          boxShadow: isSelected ? '0 0 0 2px rgba(37,99,235,0.18)' : 'none'
+                          gap: '6px',
+                          boxShadow: invFrameStyle === 'none' ? '0 0 0 3px rgba(37,99,235,0.16)' : '0 1px 2px rgba(0,0,0,0.04)'
                         }}
-                        title={`ជ្រើសរើសស៊ុម ${file.name}`}
                       >
-                        <div style={{ width: '100%', aspectRatio: '148 / 210', borderRadius: '4px', overflow: 'hidden', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0' }}>
-                          <img
-                            src={file.thumbUrl}
-                            alt={file.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                          />
+                        <div style={{ width: '100%', aspectRatio: '148 / 210', borderRadius: '6px', backgroundColor: '#ffffff', border: '1.5px dashed #94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '12px', fontWeight: 700 }}>
+                          ទទេ
                         </div>
-                        <div style={{ fontSize: '10.5px', fontWeight: isSelected ? 700 : 600, color: isSelected ? '#1d4ed8' : '#334155', width: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'center' }}>
-                          {isSelected ? '✓ ' : ''}{file.name}
+                        <div style={{ fontSize: '11.5px', fontWeight: invFrameStyle === 'none' ? 700 : 600, color: invFrameStyle === 'none' ? '#1d4ed8' : '#334155', width: '100%', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {invFrameStyle === 'none' ? '✓ ' : ''}គ្មានស៊ុម
                         </div>
                       </button>
-                    );
-                  })}
+
+                      {invDriveFrames.map((file) => {
+                        const isSelected = invFrameStyle === 'drive' && (selectedInvDriveFrame?.id || invDriveFrames[0]?.id) === file.id;
+                        return (
+                          <button
+                            key={file.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedInvDriveFrame(file);
+                              setInvFrameStyle('drive');
+                              setShowInvFramePicker(false);
+                            }}
+                            style={{
+                              padding: '8px',
+                              borderRadius: '10px',
+                              border: isSelected ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                              backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: '6px',
+                              boxShadow: isSelected ? '0 0 0 3px rgba(37,99,235,0.16)' : '0 1px 2px rgba(0,0,0,0.04)'
+                            }}
+                            title={`ជ្រើសរើសស៊ុម ${file.name}`}
+                          >
+                            <div style={{ width: '100%', aspectRatio: '148 / 210', borderRadius: '6px', overflow: 'hidden', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0' }}>
+                              <img
+                                src={file.thumbUrl}
+                                alt={file.name}
+                                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                              />
+                            </div>
+                            <div style={{ fontSize: '11.5px', fontWeight: isSelected ? 700 : 600, color: isSelected ? '#1d4ed8' : '#334155', width: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'center' }}>
+                              {isSelected ? '✓ ' : ''}{file.name}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
