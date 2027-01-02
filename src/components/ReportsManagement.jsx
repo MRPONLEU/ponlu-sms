@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useSchool } from '../context/SchoolContext';
 import { initialTemplates } from '../data/mockData';
-import { initialSubjectTemplates } from '../data/subjectData';
+import { initialSubjectTemplates, getRubricByAverage } from '../data/subjectData';
 import { getCanvasDimensions, FrameOverlay, computeTextShadow, CurvedText, getSvgDropShadow, GOVERNMENT_EMBLEM_SVG } from '../data/templatePresets';
 import { AwardRibbonBadge } from './AwardRibbonBadge';
 import { StudentNameRibbon } from './StudentNameRibbon';
@@ -929,10 +929,10 @@ export const ReportsManagement = () => {
     readClassSetting(selectedClassId, 'sms_grade_show_subject_groups', true, (v) => parseBoolSafe(v, true))
   );
 
-  // Sort order for 2-column grade report: 'name' (by student name) or 'roll' (by roll number)
+  // Sort order for 2-column grade report: 'rank' (by rank), 'name' (by student name), or 'roll' (by roll number)
   const [twoColSortBy, setTwoColSortBy] = useState(() =>
-    readClassSetting(selectedClassId, 'sms_two_col_sort', 'name', (v) =>
-      v === 'name' || v === 'roll' || v === 'rank' ? v : 'name'
+    readClassSetting(selectedClassId, 'sms_two_col_sort', 'rank', (v) =>
+      v === 'name' || v === 'roll' || v === 'rank' ? v : 'rank'
     )
   );
 
@@ -1170,8 +1170,8 @@ export const ReportsManagement = () => {
       readClassSetting(selectedClassId, 'sms_grade_show_subject_groups', true, (v) => parseBoolSafe(v, true))
     );
     setTwoColSortBy(
-      readClassSetting(selectedClassId, 'sms_two_col_sort', 'name', (v) =>
-        v === 'name' || v === 'roll' || v === 'rank' ? v : 'name'
+      readClassSetting(selectedClassId, 'sms_two_col_sort', 'rank', (v) =>
+        v === 'name' || v === 'roll' || v === 'rank' ? v : 'rank'
       )
     );
     setReportDatesByKey(loadReportDatesForClass(selectedClassId));
@@ -1321,7 +1321,7 @@ export const ReportsManagement = () => {
       showToast('បានកំណត់តារាងពិន្ទុត្រឡប់ទៅទម្រង់ដើម!', 'info');
     } else if (activeTab === 'grades_2col') {
       setTableRowHeight(22);
-      setTwoColSortBy('name');
+      setTwoColSortBy('rank');
       resetReportDatesToToday();
       showToast('បានកំណត់តារាងពិន្ទុ ២ជួរត្រឡប់ទៅទម្រង់ដើម!', 'info');
     } else if (activeTab === 'attendance') {
@@ -2307,8 +2307,8 @@ export const ReportsManagement = () => {
     return showSubjectGroups && headerStructure.some((item) => item.type === 'group');
   }, [showSubjectGroups, headerStructure]);
 
-  const getStudentScore = useCallback((student, subject) => {
-    if (!student || !subject) return 0;
+  const getStudentScoreOrNull = useCallback((student, subject) => {
+    if (!student || !subject) return null;
 
     // Resolve period-specific score map if available on student record, else fall back to student.scores
     const semesterScoreBucket =
@@ -2397,92 +2397,67 @@ export const ReportsManagement = () => {
       const semBuckets = semMonths.map((m) => student.monthlyScores?.[m]).filter(Boolean);
       const averaged = averageBuckets(semBuckets);
       if (averaged !== null) return averaged;
-      if (hasAnyMonthlyScores) return 0;
+      if (hasAnyMonthlyScores) return null;
     } else if (periodFilterType === 'annual') {
       const explicit = resolveScoreFromBucket(annualScoreBucket);
       if (explicit !== null) return explicit;
       const allMonthlyBuckets = student.monthlyScores ? Object.values(student.monthlyScores).filter(Boolean) : [];
       const averaged = averageBuckets(allMonthlyBuckets);
       if (averaged !== null) return averaged;
-      if (hasAnyMonthlyScores) return 0;
+      if (hasAnyMonthlyScores) return null;
     } else {
       if (monthlyScoreBucket) {
         const monthlyVal = resolveScoreFromBucket(monthlyScoreBucket);
         if (monthlyVal !== null) return monthlyVal;
       }
-      if (hasAnyMonthlyScores) return 0;
+      if (hasAnyMonthlyScores) return null;
     }
 
-    const baseVal = resolveScoreFromBucket(student.scores);
-    return baseVal !== null ? baseVal : 0;
+    return resolveScoreFromBucket(student.scores);
   }, [periodFilterType, selectedMonth, selectedSemester, effectiveAcademicYear]);
 
+  const getStudentScore = useCallback((student, subject) => {
+    const val = getStudentScoreOrNull(student, subject);
+    return val === null ? 0 : val;
+  }, [getStudentScoreOrNull]);
+
   // Helper to compute ranked students for a specific class
+  // Any subject tested by other students in this period counts as 0 for students who missed it.
+  // Average formula: ពិន្ទុសរុប ÷ ចំនួនមុខវិជ្ជាដែលប្រលងក្នុងខែនេះ
   const computeRankedStudentsForClass = useCallback((cls) => {
     if (!cls) return [];
     const students = studentList.filter(
       (st) => st.classId === cls.id || st.className === cls.name
     );
     const subjects = getActiveSubjectsForClass(cls);
-    const scoredSubjects = subjects.filter((sub) =>
-      students.some((st) => getStudentScore(st, sub) > 0)
+    const testedSubjects = subjects.filter((sub) =>
+      students.some((st) => getStudentScoreOrNull(st, sub) !== null)
     );
-    const effectiveSubjects = scoredSubjects.length > 0 ? scoredSubjects : subjects;
-    const totalMax = effectiveSubjects.reduce((acc, curr) => acc + (Number(curr.maxScore) || 10), 0);
+    const testedSubjectIds = testedSubjects.map((sub) => sub.id);
+    const divisorCount = testedSubjects.length;
 
     return students
       .map((st) => {
-        const rawTotal = subjects.reduce(
-          (acc, sub) => acc + getStudentScore(st, sub),
-          0
-        );
+        const rawTotal = testedSubjects.reduce((acc, sub) => {
+          const val = getStudentScoreOrNull(st, sub);
+          return acc + (val === null ? 0 : val);
+        }, 0);
         const total = Number(rawTotal.toFixed(2));
-        const avg = totalMax > 0
-          ? Number(((total / totalMax) * 10).toFixed(2))
-          : Number((total / (effectiveSubjects.length || 1)).toFixed(2));
-        const percent = totalMax > 0 ? (total / totalMax) * 100 : 0;
+        const avg = divisorCount > 0 ? Number((total / divisorCount).toFixed(2)) : 0;
+        const percent = Number((avg * 10).toFixed(2));
 
-        const rubricList = subjectConfig?.rubricTable || [];
-        const rubric = rubricList.find(
-          (r) => percent >= r.minPercent && percent <= r.maxPercent + 0.05
-        );
-
-        let grade = rubric?.grade;
-        let gradeColor = rubric?.color;
-        let evaluation = rubric?.evaluation;
-
-        if (!grade) {
-          if (avg >= 8.5) {
-            grade = 'A';
-            evaluation = 'ល្អប្រសើរ';
-            gradeColor = '#15803d';
-          } else if (avg >= 7.5) {
-            grade = 'B';
-            evaluation = 'ល្អ';
-            gradeColor = '#0288d1';
-          } else if (avg >= 6.5) {
-            grade = 'C';
-            evaluation = 'ល្អបង្គួរ';
-            gradeColor = '#b45309';
-          } else if (avg >= 5.0) {
-            grade = 'D';
-            evaluation = 'មធ្យម';
-            gradeColor = '#374151';
-          } else {
-            grade = 'F';
-            evaluation = 'ខ្សោយ';
-            gradeColor = '#dc2626';
-          }
-        }
+        const rubric = getRubricByAverage(avg, subjectConfig?.rubricTable);
 
         return {
           ...st,
           total,
+          divisorCount,
+          testedSubjectIds,
           avg,
           percent,
-          evaluation,
-          gradeColor: gradeColor || '#111827',
-          grade
+          evaluation: rubric.evaluation,
+          gradeColor: rubric.color || '#111827',
+          grade: rubric.grade
         };
       })
       .sort((a, b) => b.total - a.total)
@@ -2495,7 +2470,7 @@ export const ReportsManagement = () => {
         acc.push({ ...st, rank });
         return acc;
       }, []);
-  }, [studentList, getActiveSubjectsForClass, subjectConfig, getStudentScore]);
+  }, [studentList, getActiveSubjectsForClass, subjectConfig, getStudentScoreOrNull]);
 
   // Compute ranks for current class
   const rankedStudents = useMemo(() => {
@@ -3355,50 +3330,34 @@ export const ReportsManagement = () => {
     return rankedStudents.length > 0 ? rankedStudents : classStudents;
   }, [transcriptMode, currStudent, rankedStudents, classStudents]);
 
-  // Evaluates subject score and grade for Tracking Book table (ទម្រង់៖ ល.រ, មុខវិជ្ជា, ពិន្ទុ, និទ្ទេស, ផ្សេងៗ)
+  // Evaluates subject score and grade for Tracking Book & Transcript tables
+  // Any subject tested by other students in this period shows 0 (and grade F) when missed.
   const getSubjectScoreAndGrade = (student, subject) => {
-    if (!student) return { scoreText: '-', grade: '-', gradeColor: '#64748b' };
-    const score = getStudentScore(student, subject);
-    if (!score || score === 0) {
+    if (!student || !subject) return { scoreText: '-', grade: '-', gradeColor: '#64748b' };
+    const raw = getStudentScoreOrNull(student, subject);
+    const isClassTested =
+      Array.isArray(student.testedSubjectIds) && student.testedSubjectIds.includes(subject.id);
+    if (raw === null && !isClassTested) {
       return { scoreText: '-', grade: '-', gradeColor: '#64748b' };
     }
+    const score = raw === null ? 0 : raw;
     const max = Number(subject.maxScore) || 10;
-    const pct = max > 0 ? (score / max) * 100 : 0;
     const valOn10 = max > 0 ? (score / max) * 10 : score;
-
-    const rubricList = subjectConfig?.rubricTable || [];
-    const found = rubricList.find((r) => pct >= r.minPercent && pct <= r.maxPercent + 0.05);
-    let grade = found?.grade;
-    let gradeColor = found?.color;
-    if (!grade) {
-      if (valOn10 >= 8.5 || pct >= 85) {
-        grade = 'A';
-        gradeColor = '#15803d';
-      } else if (valOn10 >= 7.5 || pct >= 75) {
-        grade = 'B';
-        gradeColor = '#0288d1';
-      } else if (valOn10 >= 6.5 || pct >= 65) {
-        grade = 'C';
-        gradeColor = '#b45309';
-      } else if (valOn10 >= 5.0 || pct >= 50) {
-        grade = 'D';
-        gradeColor = '#374151';
-      } else if (valOn10 >= 4.0 || pct >= 40) {
-        grade = 'E';
-        gradeColor = '#ea580c';
-      } else {
-        grade = 'F';
-        gradeColor = '#dc2626';
-      }
-    }
+    const rubric = getRubricByAverage(valOn10, subjectConfig?.rubricTable);
+    const grade = rubric.grade;
+    const gradeColor = rubric.color;
     const formattedScore = score % 1 === 0 ? score : Number(score.toFixed(1));
     return { scoreText: formattedScore, grade, gradeColor };
   };
 
   // Evaluates which column (ល្អ, ល្អបង្គួរ, មធ្យម, ខ្សោយ) receives checkmark ✓ for Tracking Book
   const getGradeColumnForSubject = (student, subject) => {
-    const score = getStudentScore(student, subject);
-    if (!score || score === 0) return '';
+    if (!student || !subject) return '';
+    const raw = getStudentScoreOrNull(student, subject);
+    const isClassTested =
+      Array.isArray(student.testedSubjectIds) && student.testedSubjectIds.includes(subject.id);
+    if (raw === null && !isClassTested) return '';
+    const score = raw === null ? 0 : raw;
     const max = Number(subject.maxScore) || 10;
     const val = max > 10 ? (score / max) * 10 : score;
     if (val >= 8.0) return 'excellent';     // ល្អ (8-10)
@@ -4365,7 +4324,9 @@ export const ReportsManagement = () => {
     const studentTeacher = rawStudentTeacher ? rawStudentTeacher.replace(/^(លោកគ្រូ|អ្នកគ្រូ)\s+/, '') : 'ផាត សីម៉ា';
 
     const studentPhoto = customPhotos[student?.id] || student?.photo || null;
-    const gradeResult = student?.avg >= 45 ? 'ល្អប្រសើរ' : (student?.avg >= 35 ? 'ល្អ' : 'មធ្យម');
+    const gradeResult =
+      student?.evaluation ||
+      getRubricByAverage(Number(student?.avg) || 0, subjectConfig?.rubricTable).evaluation;
 
     const isOfficialState = certFrameStyle === 'official';
     const isTextOnlyNoFrame = certFrameStyle === 'none';
@@ -6375,25 +6336,30 @@ export const ReportsManagement = () => {
           const b1Fem = b1Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
           const b1Pct = totalGradeStudents > 0 ? ((b1Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-          const b2Students = rankedStudents.filter((st) => st.avg >= 5.0 && st.avg < 6.5);
+          const b2Students = rankedStudents.filter((st) => st.avg >= 5.0 && st.avg < 6.0);
           const b2Count = b2Students.length;
           const b2Fem = b2Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
           const b2Pct = totalGradeStudents > 0 ? ((b2Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-          const b3Students = rankedStudents.filter((st) => st.avg >= 6.5 && st.avg < 7.5);
+          const b3Students = rankedStudents.filter((st) => st.avg >= 6.0 && st.avg < 7.0);
           const b3Count = b3Students.length;
           const b3Fem = b3Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
           const b3Pct = totalGradeStudents > 0 ? ((b3Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-          const b4Students = rankedStudents.filter((st) => st.avg >= 7.5 && st.avg < 8.5);
+          const b4Students = rankedStudents.filter((st) => st.avg >= 7.0 && st.avg < 8.0);
           const b4Count = b4Students.length;
           const b4Fem = b4Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
           const b4Pct = totalGradeStudents > 0 ? ((b4Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-          const b5Students = rankedStudents.filter((st) => st.avg >= 8.5);
+          const b5Students = rankedStudents.filter((st) => st.avg >= 8.0 && st.avg < 9.0);
           const b5Count = b5Students.length;
           const b5Fem = b5Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
           const b5Pct = totalGradeStudents > 0 ? ((b5Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
+
+          const b6Students = rankedStudents.filter((st) => st.avg >= 9.0);
+          const b6Count = b6Students.length;
+          const b6Fem = b6Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
+          const b6Pct = totalGradeStudents > 0 ? ((b6Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
           return (
             <div
@@ -6417,25 +6383,30 @@ export const ReportsManagement = () => {
                 const b1Fem = b1Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
                 const b1Pct = totalGradeStudents > 0 ? ((b1Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-                const b2Students = classRanked.filter((st) => st.avg >= 5.0 && st.avg < 6.5);
+                const b2Students = classRanked.filter((st) => st.avg >= 5.0 && st.avg < 6.0);
                 const b2Count = b2Students.length;
                 const b2Fem = b2Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
                 const b2Pct = totalGradeStudents > 0 ? ((b2Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-                const b3Students = classRanked.filter((st) => st.avg >= 6.5 && st.avg < 7.5);
+                const b3Students = classRanked.filter((st) => st.avg >= 6.0 && st.avg < 7.0);
                 const b3Count = b3Students.length;
                 const b3Fem = b3Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
                 const b3Pct = totalGradeStudents > 0 ? ((b3Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-                const b4Students = classRanked.filter((st) => st.avg >= 7.5 && st.avg < 8.5);
+                const b4Students = classRanked.filter((st) => st.avg >= 7.0 && st.avg < 8.0);
                 const b4Count = b4Students.length;
                 const b4Fem = b4Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
                 const b4Pct = totalGradeStudents > 0 ? ((b4Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
-                const b5Students = classRanked.filter((st) => st.avg >= 8.5);
+                const b5Students = classRanked.filter((st) => st.avg >= 8.0 && st.avg < 9.0);
                 const b5Count = b5Students.length;
                 const b5Fem = b5Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
                 const b5Pct = totalGradeStudents > 0 ? ((b5Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
+
+                const b6Students = classRanked.filter((st) => st.avg >= 9.0);
+                const b6Count = b6Students.length;
+                const b6Fem = b6Students.filter((st) => st.gender === 'ស្រី' || st.gender === 'F' || st.gender === 'ស').length;
+                const b6Pct = totalGradeStudents > 0 ? ((b6Count / totalGradeStudents) * 100).toFixed(2) : '00.00';
 
                 return (
                   <div
@@ -7252,8 +7223,12 @@ export const ReportsManagement = () => {
                                 }}
                               >
                                 {(() => {
-                                  const sc = getStudentScore(st, sub);
-                                  return sc === 0 ? '-' : sc;
+                                  const raw = getStudentScoreOrNull(st, sub);
+                                  if (raw !== null) return raw;
+                                  return Array.isArray(st.testedSubjectIds) &&
+                                    st.testedSubjectIds.includes(sub.id)
+                                    ? 0
+                                    : '-';
                                 })()}
                               </td>
                             ))}
@@ -7362,10 +7337,10 @@ export const ReportsManagement = () => {
                             fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif"
                           }}
                         >
-                          {/* Bracket 1: < 5.00 */}
+                          {/* Bracket 1: F (< 5.00) */}
                           <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <span style={{ width: '158px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
-                              សិស្សបានមធ្យមភាគតូចជាង ៥.០០
+                            <span style={{ width: '175px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+                              សិស្សបានមធ្យមភាគ 0-4.99 (F)
                             </span>
                             <span
                               style={{
@@ -7399,10 +7374,10 @@ export const ReportsManagement = () => {
                             </span>
                           </div>
 
-                          {/* Bracket 2: 5.00 - 6.49 */}
+                          {/* Bracket 2: E (5.00 - 5.99) */}
                           <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <span style={{ width: '158px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
-                              សិស្សបានមធ្យមភាគពី ៥.០០-៦.៤៩
+                            <span style={{ width: '175px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+                              សិស្សបានមធ្យមភាគ 5-5.9 (E)
                             </span>
                             <span
                               style={{
@@ -7436,10 +7411,10 @@ export const ReportsManagement = () => {
                             </span>
                           </div>
 
-                          {/* Bracket 3: 6.50 - 7.49 */}
+                          {/* Bracket 3: D (6.00 - 6.99) */}
                           <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <span style={{ width: '158px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
-                              សិស្សបានមធ្យមភាគពី ៦.៥០-៧.៤៩
+                            <span style={{ width: '175px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+                              សិស្សបានមធ្យមភាគ 6-6.9 (D)
                             </span>
                             <span
                               style={{
@@ -7473,10 +7448,10 @@ export const ReportsManagement = () => {
                             </span>
                           </div>
 
-                          {/* Bracket 4: 7.50 - 8.49 */}
+                          {/* Bracket 4: C (7.00 - 7.99) */}
                           <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <span style={{ width: '158px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
-                              សិស្សបានមធ្យមភាគពី ៧.៥០-៨.៤៩
+                            <span style={{ width: '175px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+                              សិស្សបានមធ្យមភាគ 7-7.9 (C)
                             </span>
                             <span
                               style={{
@@ -7510,10 +7485,10 @@ export const ReportsManagement = () => {
                             </span>
                           </div>
 
-                          {/* Bracket 5: 8.50 - 10 */}
+                          {/* Bracket 5: B (8.00 - 8.99) */}
                           <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <span style={{ width: '158px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
-                              សិស្សបានមធ្យមភាគពី ៨.៥០-១០
+                            <span style={{ width: '175px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+                              សិស្សបានមធ្យមភាគ 8-8.9 (B)
                             </span>
                             <span
                               style={{
@@ -7544,6 +7519,43 @@ export const ReportsManagement = () => {
                               }}
                             >
                               {b5Pct}%
+                            </span>
+                          </div>
+
+                          {/* Bracket 6: A (9.00 - 10.00) */}
+                          <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <span style={{ width: '175px', color: '#111827', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+                              សិស្សបានមធ្យមភាគ 9-10.00 (A)
+                            </span>
+                            <span
+                              style={{
+                                width: '46px',
+                                color: '#0288d1',
+                                fontWeight: 'normal',
+                                textAlign: 'right'
+                              }}
+                            >
+                              {String(b6Count).padStart(2, '0')} នាក់
+                            </span>
+                            <span
+                              style={{
+                                width: '64px',
+                                color: '#d32f2f',
+                                fontWeight: 'normal',
+                                textAlign: 'right'
+                              }}
+                            >
+                              ស្រី{String(b6Fem).padStart(2, '0')} នាក់
+                            </span>
+                            <span
+                              style={{
+                                width: '56px',
+                                color: '#2e7d32',
+                                fontWeight: 'normal',
+                                textAlign: 'right'
+                              }}
+                            >
+                              {b6Pct}%
                             </span>
                           </div>
                         </div>
@@ -7745,12 +7757,7 @@ export const ReportsManagement = () => {
             if (st?.grade && /^[A-F]$/i.test(String(st.grade).trim())) {
               return String(st.grade).trim().toUpperCase();
             }
-            const avg = Number(st?.avg) || 0;
-            if (avg >= 8.5) return 'A';
-            if (avg >= 7.5) return 'B';
-            if (avg >= 6.5) return 'C';
-            if (avg >= 5.0) return 'D';
-            return 'F';
+            return getRubricByAverage(Number(st?.avg) || 0, subjectConfig?.rubricTable).grade;
           };
 
           const renderTable = (studentsList, startIdx) => (
@@ -11688,7 +11695,8 @@ export const ReportsManagement = () => {
               const isCompactRows = rowsList.length > 10;
 
               const avgNum = Number(st?.avg || 0);
-              const overallLetter = avgNum >= 8.5 ? 'A' : avgNum >= 7.5 ? 'B' : avgNum >= 6.5 ? 'C' : avgNum >= 5.0 ? 'D' : avgNum >= 4.0 ? 'E' : (st?.total > 0 ? 'F' : '-');
+              const overallRubric = getRubricByAverage(avgNum, subjectConfig?.rubricTable);
+              const overallLetter = st?.total > 0 ? overallRubric.grade : '-';
 
               const evalLabelMap = {
                 A: 'ល្អប្រសើរ',
@@ -11699,12 +11707,14 @@ export const ReportsManagement = () => {
                 F: 'ខ្សោយ'
               };
 
-              const teacherComment = avgNum >= 8.5
+              const teacherComment = avgNum >= 9.0
                 ? 'លទ្ធផលសិក្សាល្អប្រសើរ ខិតខំប្រឹងប្រែងរៀនសូត្រ'
-                : avgNum >= 7.5
+                : avgNum >= 8.0
                 ? 'លទ្ធផលសិក្សាល្អណាស់ បន្តខិតខំប្រឹងប្រែងបន្ថែមទៀត'
-                : avgNum >= 6.5
+                : avgNum >= 7.0
                 ? 'លទ្ធផលសិក្សាល្អ គួរបន្តខិតខំប្រឹងប្រែងរៀនសូត្រ'
+                : avgNum >= 6.0
+                ? 'លទ្ធផលសិក្សាល្អបង្គួរ ខិតខំបន្ថែមទៀតដើម្បីឈានឡើងខ្ពស់'
                 : avgNum >= 5.0
                 ? 'លទ្ធផលសិក្សាមធ្យម ត្រូវខិតខំរៀនសូត្របន្ថែម'
                 : 'ត្រូវខិតខំប្រឹងប្រែងរៀនសូត្របន្ថែមឱ្យបានខ្លាំង';
@@ -12444,7 +12454,25 @@ export const ReportsManagement = () => {
                         តម្រៀបតាមឈ្មោះ ឬតាមលេខ
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => setTwoColSortBy('rank')}
+                        style={{
+                          padding: '6px 16px',
+                          fontSize: '12.5px',
+                          fontWeight: twoColSortBy === 'rank' ? 700 : 500,
+                          backgroundColor: twoColSortBy === 'rank' ? '#0284c7' : '#f8fafc',
+                          color: twoColSortBy === 'rank' ? '#ffffff' : '#334155',
+                          border: '1px solid',
+                          borderColor: twoColSortBy === 'rank' ? '#0284c7' : '#cbd5e1',
+                          borderRadius: '6px',
+                          cursor: 'pointer'
+                        }}
+                        title="តម្រៀបតាមចំណាត់ថ្នាក់ (លេខ ១, ២, ៣...)"
+                      >
+                        ចំណាត់ថ្នាក់
+                      </button>
                       <button
                         type="button"
                         onClick={() => setTwoColSortBy('name')}
