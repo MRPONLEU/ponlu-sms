@@ -266,6 +266,7 @@ export const LeaveManagement = () => {
   };
 
   const canModifyRequest = (req) => req?.status !== 'approved' && isRequestOwner(req);
+  const canDeleteRequest = (req) => isDirectorOrAdmin || canModifyRequest(req);
 
   const handleOpenEdit = (req) => {
     if (req?.status === 'approved') {
@@ -547,6 +548,33 @@ export const LeaveManagement = () => {
               >
                 <Edit2 size={14} />
                 <span>កែសម្រួល</span>
+              </button>
+            )}
+            {canDeleteRequest(activePreview) && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  if (window.confirm(`តើអ្នកពិតជាចង់លុបពាក្យសុំច្បាប់របស់ "${activePreview.staffNameKh}" មែនទេ?`)) {
+                    deleteLeaveRequest(activePreview.id);
+                    setPreviewRequest(null);
+                  }
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '7px 10px',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  color: '#dc2626',
+                  borderColor: '#fecaca',
+                  backgroundColor: '#fef2f2',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <Trash2 size={14} />
+                <span>លុប</span>
               </button>
             )}
             <button
@@ -1320,28 +1348,28 @@ export const LeaveManagement = () => {
                             </button>
                           )}
                           {canModifyRequest(req) && (
-                            <>
-                              <button
-                                type="button"
-                                className="btn-icon-edit"
-                                title="កែប្រែ"
-                                onClick={() => handleOpenEdit(req)}
-                              >
-                                <Edit2 size={15} />
-                              </button>
-                              <button
-                                type="button"
-                                className="btn-icon-delete"
-                                title="លុប"
-                                onClick={() => {
-                                  if (window.confirm(`តើអ្នកពិតជាចង់លុបពាក្យសុំច្បាប់របស់ "${req.staffNameKh}" មែនទេ?`)) {
-                                    deleteLeaveRequest(req.id);
-                                  }
-                                }}
-                              >
-                                <Trash2 size={15} />
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              className="btn-icon-edit"
+                              title="កែប្រែ"
+                              onClick={() => handleOpenEdit(req)}
+                            >
+                              <Edit2 size={15} />
+                            </button>
+                          )}
+                          {canDeleteRequest(req) && (
+                            <button
+                              type="button"
+                              className="btn-icon-delete"
+                              title="លុបសំណើ"
+                              onClick={() => {
+                                if (window.confirm(`តើអ្នកពិតជាចង់លុបពាក្យសុំច្បាប់របស់ "${req.staffNameKh}" មែនទេ?`)) {
+                                  deleteLeaveRequest(req.id);
+                                }
+                              }}
+                            >
+                              <Trash2 size={15} />
+                            </button>
                           )}
                         </div>
                       </td>
@@ -1400,6 +1428,22 @@ export const LeaveManagement = () => {
                     </span>
                   </div>
                 </div>
+                {canDeleteRequest(req) && (
+                  <button
+                    type="button"
+                    className="btn-icon-delete"
+                    title="លុបសំណើ"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm(`តើអ្នកពិតជាចង់លុបពាក្យសុំច្បាប់របស់ "${req.staffNameKh}" មែនទេ?`)) {
+                        deleteLeaveRequest(req.id);
+                      }
+                    }}
+                    style={{ flexShrink: 0 }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                )}
               </div>
             );
           })
