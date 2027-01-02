@@ -19,7 +19,8 @@ import {
 import {
   initialSubjectTemplates,
   initialAdditionalSubjects,
-  initialRubricTable
+  initialRubricTable,
+  isAverageRubricValid
 } from '../data/subjectData';
 
 const SchoolContext = createContext(null);
@@ -165,6 +166,7 @@ const ensureCalligraphyInConfig = (cfg) => {
     templates: Array.isArray(cfg.templates)
       ? ensureCalligraphySubject(cfg.templates)
       : cfg.templates,
+    rubricTable: isAverageRubricValid(cfg.rubricTable) ? cfg.rubricTable : initialRubricTable,
     classCustomizations: cfg.classCustomizations ? nextCustom : cfg.classCustomizations
   };
 };
@@ -496,7 +498,9 @@ export const SchoolProvider = ({ children }) => {
         return ensureCalligraphyInConfig({
           templates: hasUpdatedSubjects ? parsed.templates : initialSubjectTemplates,
           additionalSubjects: Array.isArray(parsed.additionalSubjects) ? parsed.additionalSubjects : initialAdditionalSubjects,
-          rubricTable: Array.isArray(parsed.rubricTable) && parsed.rubricTable.length > 0 ? parsed.rubricTable : initialRubricTable,
+          rubricTable: isAverageRubricValid(parsed.rubricTable)
+            ? parsed.rubricTable
+            : initialRubricTable,
           classCustomizations: nextCustom,
           plpScoreMappings: parsed.plpScoreMappings && typeof parsed.plpScoreMappings === 'object' ? parsed.plpScoreMappings : {}
         });
@@ -684,17 +688,55 @@ export const SchoolProvider = ({ children }) => {
   const isHydratingSupabaseRef = useRef(false);
   const supabaseReadyRef = useRef(false);
   const supabaseSyncTimersRef = useRef({});
+  const pendingSyncValuesRef = useRef({});
+
+  const flushSupabaseSync = useCallback(() => {
+    if (!isSupabaseConfigured() || !supabaseReadyRef.current || isHydratingSupabaseRef.current) {
+      return;
+    }
+    const pendingEntries = Object.entries(pendingSyncValuesRef.current);
+    if (pendingEntries.length === 0) return;
+    pendingSyncValuesRef.current = {};
+    Object.keys(supabaseSyncTimersRef.current).forEach((k) => {
+      clearTimeout(supabaseSyncTimersRef.current[k]);
+      delete supabaseSyncTimersRef.current[k];
+    });
+    pendingEntries.forEach(([k, v]) => {
+      saveAppDataKeyToSupabase(k, v);
+    });
+  }, []);
+
+  useEffect(() => {
+    const handleVisibilityOrHide = () => {
+      if (document.visibilityState === 'hidden') {
+        flushSupabaseSync();
+      }
+    };
+    window.addEventListener('pagehide', flushSupabaseSync);
+    document.addEventListener('visibilitychange', handleVisibilityOrHide);
+    return () => {
+      window.removeEventListener('pagehide', flushSupabaseSync);
+      document.removeEventListener('visibilitychange', handleVisibilityOrHide);
+    };
+  }, [flushSupabaseSync]);
 
   const syncToSupabase = (key, value) => {
     if (!isSupabaseConfigured() || !supabaseReadyRef.current || isHydratingSupabaseRef.current) {
       return;
     }
+    pendingSyncValuesRef.current[key] = value;
     if (supabaseSyncTimersRef.current[key]) {
       clearTimeout(supabaseSyncTimersRef.current[key]);
     }
-    supabaseSyncTimersRef.current[key] = setTimeout(() => {
-      saveAppDataKeyToSupabase(key, value);
-    }, 600);
+    supabaseSyncTimersRef.current[key] = setTimeout(async () => {
+      delete supabaseSyncTimersRef.current[key];
+      const latestVal = pendingSyncValuesRef.current[key];
+      delete pendingSyncValuesRef.current[key];
+      const { error } = await saveAppDataKeyToSupabase(key, latestVal !== undefined ? latestVal : value);
+      if (error) {
+        showToast(`រក្សាទុកទិន្នន័យទៅ Database មិនបានសម្រេច (${error.message})`, 'error');
+      }
+    }, 250);
   };
 
   // Hydrate state from Supabase on mount (or seed Supabase if table is empty)
@@ -1782,7 +1824,7 @@ export const SchoolProvider = ({ children }) => {
       if (data.announcements) setAnnouncements(data.announcements);
       if (data.attendanceRecords) setAttendanceRecords(data.attendanceRecords);
       if (data.timetable) setTimetable(data.timetable);
-      if (data.subjectConfig) setSubjectConfig(data.subjectConfig);
+      if (data.subjectConfig) setSubjectConfig(ensureCalligraphyInConfig(data.subjectConfig));
       showToast('បានស្តារទិន្នន័យពីឯកសារបម្រុងទុកដោយជោគជ័យ!', 'success');
       return true;
     } catch (e) {
