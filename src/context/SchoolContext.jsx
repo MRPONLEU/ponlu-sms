@@ -173,7 +173,7 @@ const ensureCalligraphyInConfig = (cfg) => {
 
 const mergeRolePermissionsWithDefaults = (raw, scope = 'local') => {
   const merged = { ...DEFAULT_ROLE_PERMISSIONS, ...(raw && typeof raw === 'object' ? raw : {}) };
-  const migratedKey = `${STORAGE_KEY}_perm_v2_leave_${scope}`;
+  const migratedKey = `${STORAGE_KEY}_perm_v3_leave_${scope}`;
   const alreadyMigrated = localStorage.getItem(migratedKey) === '1';
   if (!alreadyMigrated) {
     Object.keys(DEFAULT_ROLE_PERMISSIONS).forEach((role) => {
